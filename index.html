@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de festejos · Zorro, No Te Lo Llevés!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --petroleo:#006873;--petroleo-osc:#00505A;--crema:#F7F5F0;--crema-2:#EFEBE2;--naranja:#F66C2B;--naranja-osc:#B8430F;
+  --verde:#1A8F4E;--verde-osc:#0F6E39;--verde-suave:#E2F4EA;--rojo:#C8361B;--rojo-suave:#FDE7E1;--amarillo-suave:#FFF3D1;
+  --tinta:#1F2A2C;--gris:#5E6B6D;--tenue:#8C9698;--linea:rgba(0,80,90,.13);--blanco:#fff;--radio:18px;
+  --titulos:"Baloo 2",system-ui,sans-serif;--texto:"Nunito",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--tinta);font-family:var(--texto);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;cursor:pointer;background:var(--blanco);box-shadow:inset 0 0 0 1.5px var(--linea);text-decoration:none;color:var(--tinta);white-space:nowrap}
+.btn:hover{box-shadow:inset 0 0 0 1.5px var(--petroleo)}
+.btn-naranja{background:var(--naranja);color:#fff;box-shadow:none}.btn-naranja:hover{background:#E25A1B;box-shadow:none}
+.btn-verde{background:var(--verde);color:#fff;box-shadow:none}.btn-verde:hover{background:var(--verde-osc);box-shadow:none}
+.btn-chico{padding:6px 11px;font-size:12.5px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--linea);background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--petroleo)}
+label{display:block;font-size:13px;font-weight:800;margin-bottom:12px}
+label > input,label > select,label > textarea{margin-top:5px;font-weight:600}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--petroleo)}
+.login form{background:#fff;border-radius:26px;padding:34px 30px;width:min(100%,360px);text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.login .logo{background:var(--petroleo);border-radius:16px;padding:14px 18px;margin:0 auto 18px;width:220px}
+.login .logo img{width:100%;display:block}
+.login h1{font:800 22px var(--titulos);margin-bottom:16px;color:var(--petroleo)}
+.login .btn{width:100%;margin-top:4px;padding:12px}
+.login .demo{display:block;margin-top:14px;font-size:13px;color:var(--gris)}
+.error{color:var(--rojo);font-size:13px;min-height:1.2em;margin-top:8px;font-weight:700}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--petroleo);color:#fff;padding:10px clamp(12px,3vw,32px);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.top .marca{display:flex;align-items:center;gap:12px;margin-right:auto}
+.top .marca img{height:34px}
+.top .marca span{font:700 17px var(--titulos);opacity:.9;border-left:1px solid rgba(255,255,255,.3);padding-left:12px}
+.top select{width:auto;padding:8px 12px;border-radius:999px;font-weight:700;font-size:13.5px;border:0;background:#fff;color:var(--tinta)}
+.top .btn{box-shadow:none}
+.pill{font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;display:inline-flex;gap:5px;align-items:center}
+.pill.ok{background:#D5F2E1;color:#0B5A2E}.pill.no{background:#FFE3B5;color:#7A4A00}
+@media (max-width:760px){.top{position:static}.top .marca span{display:none}}
+
+main{padding:18px clamp(12px,3vw,32px) 60px;max-width:1560px;margin:0 auto}
+.seccion{margin-top:26px}
+.seccion > h2{font:800 22px var(--titulos);color:var(--petroleo);margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.seccion > .bajada{color:var(--gris);font-size:13.5px;margin-bottom:12px}
+
+/* para hoy */
+.hoy{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.alerta{display:flex;align-items:center;gap:14px;background:#fff;border-radius:var(--radio);padding:14px 16px;border:1.5px solid var(--linea);cursor:pointer;text-align:left;width:100%}
+.alerta .ic{font-size:26px;width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:var(--crema-2);flex:none}
+.alerta b{display:block;font:800 30px/1 var(--titulos)}
+.alerta span{font-size:13.5px;color:var(--gris);font-weight:700}
+.alerta.roja{border-color:#F3B4A6;background:var(--rojo-suave)}.alerta.roja .ic{background:#fff}.alerta.roja b{color:var(--rojo)}
+.alerta.verde{border-color:#A9DDBE;background:var(--verde-suave)}.alerta.verde .ic{background:#fff}.alerta.verde b{color:var(--verde-osc)}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.kpi{background:#fff;border-radius:var(--radio);padding:16px 18px;border:1.5px solid var(--linea);position:relative}
+.kpi .et{padding-right:16px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gris)}
+.kpi b{display:block;font:800 32px/1.1 var(--titulos);margin-top:6px;color:var(--tinta)}
+.kpi small{display:block;font-size:12.5px;color:var(--tenue);margin-top:4px;font-weight:600}
+.kpi.fuerte{background:var(--petroleo);border-color:transparent}.kpi.fuerte .et,.kpi.fuerte small{color:rgba(255,255,255,.8)}.kpi.fuerte b{color:#fff}
+.kpi.plata{background:var(--verde);border-color:transparent}.kpi.plata .et,.kpi.plata small{color:rgba(255,255,255,.85)}.kpi.plata b{color:#fff}
+.kpi .btn{margin-top:8px}
+@media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}.kpi{padding:13px}.kpi b{font-size:24px}.kpi .et{font-size:11px}.kpi.fuerte,.kpi.plata{grid-column:1/-1}.alerta b{font-size:26px}.alerta{padding:11px 13px}}
+.semaforo{position:absolute;top:14px;right:14px;width:12px;height:12px;border-radius:50%}
+.semaforo.bien{background:#2DBE6C}.semaforo.medio{background:#F5B630}.semaforo.mal{background:#E5533A}
+
+/* embudo */
+.embudo{background:#fff;border-radius:var(--radio);border:1.5px solid var(--linea);padding:18px}
+.fila-emb{display:grid;grid-template-columns:minmax(150px,230px) 1fr 64px;gap:12px;align-items:center;margin-bottom:9px}
+.fila-emb:last-child{margin-bottom:0}
+.fila-emb .nom{font-weight:800;font-size:14px}
+.fila-emb .bar{height:30px;background:var(--crema-2);border-radius:9px;overflow:hidden}
+.fila-emb .bar i{display:flex;align-items:center;height:100%;min-width:38px;padding:0 10px;background:var(--petroleo);color:#fff;font-style:normal;font-weight:800;font-size:14px;border-radius:9px;width:var(--p)}
+.fila-emb.ok .bar i{background:var(--verde)}
+.fila-emb .pc{font-size:12.5px;font-weight:800;color:var(--gris);text-align:right}
+@media (max-width:620px){.fila-emb{grid-template-columns:1fr 50px}.fila-emb .nom{grid-column:1/-1;margin-bottom:-4px}}
+
+/* tablero */
+.filtro-tab{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filtro-tab input{max-width:260px;padding:8px 12px;border-radius:999px}
+.tablero{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.col{background:var(--crema-2);border-radius:var(--radio);padding:10px;min-height:160px;scroll-snap-align:start}
+.col > h3{font:800 17px var(--titulos);display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px}
+.col > h3 span.n{background:#fff;border-radius:999px;padding:1px 10px;font-size:14px}
+.col[data-s="hablando"]{background:#E3EFF1}
+.col[data-s="recontacto"]{background:var(--amarillo-suave)}
+.col[data-s="reservo"]{background:var(--verde-suave)}
+.col[data-s="no_reservo"]{background:#ECE8E3}
+.col .mas{width:100%;margin-top:4px}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:9px;border:1.5px solid transparent;box-shadow:0 2px 6px rgba(0,60,70,.07);font-size:13.5px}
+.card.urgente{border-color:#F3B4A6}
+.card .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card .nombre{font:800 17px/1.2 var(--titulos);cursor:pointer;background:none;border:0;padding:0;text-align:left;color:var(--tinta)}
+.card .nombre:hover{color:var(--petroleo);text-decoration:underline}
+.temp{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:none}
+.temp.caliente{background:#FFE0D1;color:#A83A08}.temp.tibio{background:#FFF0C2;color:#7A5300}.temp.frio{background:#DDEFF2;color:#00505A}
+.card .linea{margin-top:5px;color:var(--gris);font-weight:600}
+.card .linea b{color:var(--tinta)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chip{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--crema-2);color:var(--gris);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.anuncio{background:#FFE3D3;color:#9A3A0B}.chip.organico{background:#DDEFF2;color:#00505A}.chip.manual{background:#ECE4F7;color:#4D3A80}
+.chip.rojo{background:var(--rojo);color:#fff}.chip.amarillo{background:#FFD36B;color:#5A3D00}.chip.verde{background:var(--verde);color:#fff}
+.chip.meta{background:#E7F0FF;color:#1D4FA8}.chip.meta.mal{background:var(--rojo-suave);color:var(--rojo)}
+.card .acc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.card .acc .btn{padding:7px 8px;font-size:12.5px}
+.card .acc .wa{grid-column:1/-1;background:#25D366;color:#fff;box-shadow:none}
+.card .acc .wa:hover{background:#1DA851}
+.card .pie{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--tenue);font-weight:700}
+.card .pie button{background:none;border:0;color:var(--petroleo);font-weight:800;cursor:pointer;font-size:12px;padding:0}
+.vacio{font-size:13px;color:var(--tenue);padding:6px}
+
+/* tablas y desgloses */
+.caja{background:#fff;border-radius:var(--radio);border:1.5px solid var(--linea);padding:16px 18px}
+.tabla-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--linea);vertical-align:middle;white-space:nowrap}
+td.nom{white-space:normal;min-width:180px;font-weight:700}
+td.nom small{display:block;font-weight:600;color:var(--tenue);font-size:11.5px}
+th{font-size:11.5px;color:var(--gris);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+td.num,th.num{text-align:right}
+tr.gana td{background:var(--verde-suave)}
+.desgloses{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.desgloses h3{font:800 16px var(--titulos);margin-bottom:10px;color:var(--petroleo)}
+.barra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px;margin-bottom:9px;font-weight:700}
+.barra i{grid-column:1/-1;height:8px;border-radius:9px;background:var(--crema-2);overflow:hidden}
+.barra i::after{content:"";display:block;height:100%;width:var(--p);background:var(--naranja);border-radius:9px}
+.nota-meta{font-size:12.5px;color:var(--gris);margin-top:10px}
+
+/* diálogos */
+dialog{border:0;border-radius:24px;padding:0;width:min(100% - 24px,460px);background:var(--crema);color:var(--tinta);box-shadow:0 24px 70px rgba(0,40,45,.4)}
+dialog::backdrop{background:rgba(0,40,45,.55)}
+dialog form{padding:22px}
+dialog h2{font:800 23px var(--titulos);margin-bottom:4px}
+dialog .sub{font-size:13.5px;color:var(--gris);margin-bottom:16px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.acciones{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.opciones{display:grid;gap:7px;margin-bottom:12px}
+.opciones label{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--linea);border-radius:12px;padding:10px 12px;margin:0;font-weight:700;cursor:pointer}
+.opciones input{width:auto;margin:0}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:14px}
+.ficha dt{color:var(--gris);font-weight:700}.ficha dd{margin:0;font-weight:700}
+.fecha-leida{display:block;margin-top:4px;font-size:12.5px;color:var(--petroleo);font-weight:800;min-height:1em}
+.historial{font-size:12.5px;color:var(--gris);margin:0 0 12px;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
+.banner-demo{background:#FFE3B5;color:#7A4A00;text-align:center;font-weight:800;font-size:13px;padding:7px}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section class="login" id="login">
+  <form id="f-login">
+    <div class="logo"><img src="logo.svg" alt="Zorro, No Te Lo Llevés!"></div>
+    <h1>Panel de festejos</h1>
+    <label>Clave<input type="password" name="clave" autocomplete="current-password" required></label>
+    <button class="btn btn-naranja" type="submit">Entrar</button>
+    <p class="error" id="login-error"></p>
+    <a class="demo" href="?demo=1">Ver con datos de ejemplo</a>
+  </form>
+</section>
+
+<!-- ============ PANEL ============ -->
+<div id="app" hidden>
+  <div class="banner-demo" id="banner-demo" hidden>Modo demo: son datos inventados para ver cómo funciona. Nada se guarda ni se manda a Meta.</div>
+  <header class="top">
+    <div class="marca"><img src="logo.svg" alt="Zorro, No Te Lo Llevés!"><span>Panel de festejos</span></div>
+    <span class="pill" id="pill-pixel"></span>
+    <span class="pill" id="pill-ads"></span>
+    <select id="periodo" aria-label="Período">
+      <option value="7">Últimos 7 días</option>
+      <option value="14">Últimos 14 días</option>
+      <option value="30" selected>Últimos 30 días</option>
+      <option value="90">Últimos 90 días</option>
+    </select>
+    <button class="btn" id="b-actualizar" type="button">↻ Actualizar</button>
+    <button class="btn btn-naranja" id="b-agregar" type="button">+ Consulta</button>
+    <button class="btn" id="b-salir" type="button">Salir</button>
+  </header>
+
+  <main>
+    <section class="seccion">
+      <h2>📌 Para hoy</h2>
+      <div class="hoy" id="hoy"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>💰 Cuánto cuesta y cuánto vuelve</h2>
+      <p class="bajada" id="bajada-plata"></p>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>🦊 Tablero de consultas</h2>
+      <p class="bajada">Cada persona que escribió es una tarjeta. Movela con los botones: cuando toques <b>✓ Reservó</b>, Meta se entera y busca más gente como ella.</p>
+      <div class="filtro-tab"><input type="search" id="buscar" placeholder="Buscar por nombre o teléfono"></div>
+      <div class="tablero" id="tablero"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>📉 Embudo de la landing</h2>
+      <p class="bajada">Cuánta gente avanza en cada paso de la calculadora, en el período.</p>
+      <div class="embudo" id="embudo"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>📣 Qué anuncio vende</h2>
+      <p class="bajada">Gasto y clics vienen de Meta; consultas y reservas, de este panel. En verde, el anuncio con la reserva más barata.</p>
+      <div class="caja"><div class="tabla-wrap"><table id="t-anuncios"></table></div><p class="nota-meta" id="nota-anuncios"></p></div>
+    </section>
+
+    <section class="seccion">
+      <h2>🔎 Quiénes consultan</h2>
+      <div class="desgloses" id="desgloses"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ DIÁLOGOS ============ -->
+<dialog id="d-reservo">
+  <form method="dialog">
+    <h2>¡Reservó! 🎉</h2>
+    <p class="sub">Cargá el valor total del festejo: Meta lo usa para buscar más familias que reservan (no solo que consultan).</p>
+    <label>Valor total del festejo (ARS)<input name="valor" inputmode="numeric" required placeholder="Ej.: 750000"></label>
+    <label>Fecha del festejo<input name="fecha_festejo" type="date"></label>
+    <label>Nota (opcional)<input name="nota" placeholder="Ej.: pagó la seña por transferencia"></label>
+    <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-verde" value="ok">Confirmar reserva</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-recontacto">
+  <form method="dialog">
+    <h2>Recontactar ↻</h2>
+    <p class="sub">¿Cuándo le volvemos a escribir? Ese día la tarjeta aparece en "Para hoy".</p>
+    <div class="opciones" id="op-recontacto">
+      <label><input type="radio" name="cuando" value="1"> Mañana</label>
+      <label><input type="radio" name="cuando" value="2" checked> En 2 días</label>
+      <label><input type="radio" name="cuando" value="7"> En una semana</label>
+    </div>
+    <label>O elegí la fecha<input name="recontactar" type="date"></label>
+    <label>Nota (opcional)<input name="nota" placeholder="Ej.: lo habla con el papá"></label>
+    <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-naranja" value="ok">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-noreservo">
+  <form method="dialog">
+    <h2>No reservó</h2>
+    <p class="sub">¿Por qué? Con esto vemos qué corregir en los anuncios o en la propuesta.</p>
+    <div class="opciones">
+      <label><input type="radio" name="motivo_perdida" value="Precio" required> 💸 Precio</label>
+      <label><input type="radio" name="motivo_perdida" value="Fecha ocupada"> 📅 Fecha ocupada</label>
+      <label><input type="radio" name="motivo_perdida" value="Eligió otro salón"> 🏠 Eligió otro salón</label>
+      <label><input type="radio" name="motivo_perdida" value="No respondió más"> 🤐 No respondió más</label>
+      <label><input type="radio" name="motivo_perdida" value="Lejos / zona"> 📍 Lejos / zona</label>
+      <label><input type="radio" name="motivo_perdida" value="Otro"> Otro</label>
+    </div>
+    <label>Nota (opcional)<input name="nota"></label>
+    <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-naranja" value="ok">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-ficha" class="ficha">
+  <form method="dialog">
+    <h2 id="ficha-nombre"></h2>
+    <p class="sub" id="ficha-sub"></p>
+    <dl id="ficha-datos"></dl>
+    <ul class="historial" id="ficha-historial"></ul>
+    <label>Notas del equipo<textarea name="notas" rows="4" placeholder="Lo que charlaron, qué le preocupa, qué le ofrecieron…"></textarea></label>
+    <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cerrar</button><button class="btn btn-naranja" value="ok">Guardar notas</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-agregar">
+  <form method="dialog">
+    <h2>Agregar consulta</h2>
+    <p class="sub">Para las que llegan directo al WhatsApp, por Instagram o recomendación. Así también se miden las reservas.</p>
+    <div class="dos">
+      <label>Nombre<input name="nombre" required></label>
+      <label>WhatsApp<input name="telefono" type="tel" placeholder="11 1234-5678"></label>
+    </div>
+    <label>¿Cómo llegó?<select name="origen_manual"><option>WhatsApp (anuncio)</option><option>Instagram</option><option>Recomendación</option><option>Ya vino a un cumple</option><option>Pasó por el salón</option><option>Otro</option></select></label>
+    <div class="dos">
+      <label>Evento<select name="tipo_evento"><option value="cumpleaños">Cumpleaños</option><option value="egresaditos">Egresaditos</option><option value="otro">Otro</option></select></label>
+      <label>Edad<input name="edad_cumple" inputmode="numeric" placeholder="Ej.: 6"></label>
+    </div>
+    <div class="dos">
+      <label>Fecha que quiere<input name="fecha_1" type="date"></label>
+      <label>Turno<select name="turno"><option value="">—</option><option>mañana</option><option>tarde</option><option>noche</option></select></label>
+    </div>
+    <label>¿En qué etapa está?<select name="etapa"><option value="quiero reservar">🔥 Quiere reservar</option><option value="comparando salones">⚖️ Comparando salones</option><option value="recién averiguo">🌱 Recién averigua</option></select></label>
+    <label>Notas<textarea name="notas" rows="2"></textarea></label>
+    <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-naranja" value="ok">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-gasto">
+  <form method="dialog">
+    <h2>Gasto en anuncios</h2>
+    <p class="sub">Solo hace falta si el panel no está leyendo Meta. Lo ves en el Administrador de anuncios.</p>
+    <label>Gasto (ARS)<input name="gasto" inputmode="numeric" required></label>
+    <div class="dos">
+      <label>Desde<input name="gasto_desde" type="date" required></label>
+      <label>Hasta (vacío = hoy)<input name="gasto_hasta" type="date"></label>
+    </div>
+    <div class="acciones"><button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn-naranja" value="ok">Guardar</button></div>
+  </form>
+</dialog>
+
+<script>
+/* =====================================================================
+   URL de la aplicación web de Apps Script de la planilla (Implementar → Aplicación web).
+   No es secreta: sin la clave no devuelve nada. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbyhFKX--XpE90zW4sXM88_fvqzuumQpwyzI_1HBSdcT36Oo4IiwWvxnovbSdAoAfshT/exec';
+/* Objetivos para el semáforo (en pesos). Mensaje: tope de referencia Gótica. Reserva: break even ~$460k de ganancia por festejo. */
+var OBJ = { mensaje: 2000, clic: 400, consulta: 6000, reserva: 120000 };
+/* ===================================================================== */
+var COLUMNAS = [
+  { s: 'nuevo', t: '🆕 Nuevas' },
+  { s: 'hablando', t: '💬 Hablando' },
+  { s: 'recontacto', t: '↻ Recontactar' },
+  { s: 'reservo', t: '🎉 Reservó' },
+  { s: 'no_reservo', t: '✕ No reservó' }
+];
+var EVENTO = { nuevo: 'Lead', hablando: 'Contactado', reservo: 'Purchase' };
+var DEMO = new URLSearchParams(location.search).has('demo');
+var clave = sessionStorage.getItem('zp_clave') || '';
+var datos = null, busqueda = '', verTodo = {};
+
+function $(s, r) { return (r || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function num(n) { return Math.round(n || 0).toLocaleString('es-AR'); }
+function plata(n) { return '$' + Math.round(n || 0).toLocaleString('es-AR'); }
+function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; }
+function diaAR(ms) { return new Date((ms == null ? Date.now() : ms) - 3 * 3600e3).toISOString().slice(0, 10); }
+function sumarDias(n) { return diaAR(Date.now() + n * 864e5); }
+var DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+function fechaCorta(iso) { if (!iso) return ''; var p = iso.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS[d.getDay()] + ' ' + p[2] + '/' + p[1]; }
+function hace(iso) {
+  var m = (Date.now() - Date.parse(iso)) / 60000;
+  if (m < 60) return 'hace ' + Math.max(1, Math.round(m)) + ' min';
+  if (m < 1440) return 'hace ' + Math.round(m / 60) + ' h';
+  var d = Math.round(m / 1440); return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+}
+function telWA(t) {
+  var d = String(t || '').replace(/\D/g, ''); if (!d) return '';
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (d.indexOf('54') === 0) return d.indexOf('549') === 0 ? d : '549' + d.slice(2);
+  if (d[0] === '0') d = d.slice(1);
+  if (d.indexOf('15') === 0 && d.length === 10) d = '11' + d.slice(2);
+  return '549' + d;
+}
+function deAnuncio(l) { return l.fuente === 'landing' && Boolean(l.utm_source || l.utm_ad || l.utm_campaign); }
+function origen(l) { return l.fuente === 'manual' ? 'manual' : (deAnuncio(l) ? 'anuncio' : 'organico'); }
+function temperatura(l) {
+  if (l.etapa === 'quiero reservar') return ['caliente', '🔥 Quiere reservar'];
+  if (l.etapa === 'comparando salones') return ['tibio', '⚖️ Comparando'];
+  if (l.etapa === 'recién averiguo') return ['frio', '🌱 Averiguando'];
+  return null;
+}
+function queFesteja(l) {
+  if (l.tipo_evento === 'egresaditos') return 'Egresaditos';
+  var t = l.tipo_evento === 'cumpleaños' || !l.tipo_evento ? 'Cumple' : l.tipo_evento.charAt(0).toUpperCase() + l.tipo_evento.slice(1);
+  if (l.edad_cumple) t += ' de ' + l.edad_cumple + (l.edad_cumple === '1' ? ' año' : ' años');
+  return t + (l.homenajeado ? ' · ' + l.homenajeado : '');
+}
+function fechaReserva(l) { var h = (l.historial || []).filter(function (x) { return x.status === 'reservo'; }).pop(); return h ? h.fecha : ''; }
+function toast(t) { var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 3400); }
+
+/* Todo pasa por la aplicación web de Apps Script (POST text/plain: sin preflight de CORS). */
+function api(accion, cuerpo) {
+  if (DEMO) return Promise.resolve(demoApi(accion, cuerpo || {}));
+  if (!API_URL) return Promise.reject(new Error('Falta conectar la planilla (API_URL)'));
+  var b = Object.assign({ accion: accion, clave: clave }, cuerpo || {});
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { throw new Error('No se pudo conectar con la planilla'); })
+    .then(function (j) {
+      if (j.codigo === 401) { salir(); throw new Error('Clave incorrecta'); }
+      if (j.error) throw new Error(j.error);
+      return j;
+    });
+}
+
+/* ---------- login ---------- */
+$('#f-login').addEventListener('submit', function (e) {
+  e.preventDefault();
+  clave = e.target.clave.value;
+  $('#login-error').textContent = '';
+  cargar().then(function () { sessionStorage.setItem('zp_clave', clave); }).catch(function (err) { $('#login-error').textContent = err.message; });
+});
+function salir() { clave = ''; sessionStorage.removeItem('zp_clave'); $('#app').hidden = true; $('#login').hidden = false; if (DEMO) location.search = ''; }
+$('#b-salir').addEventListener('click', salir);
+$('#b-actualizar').addEventListener('click', function () { cargar().then(function () { toast('Actualizado'); }).catch(function (e) { toast(e.message); }); });
+$('#periodo').addEventListener('change', function () { cargar().catch(function (e) { toast(e.message); }); });
+$('#buscar').addEventListener('input', function (e) { busqueda = e.target.value.trim().toLowerCase(); pintarTablero(); });
+
+function cargar() {
+  return api('leads', { dias: $('#periodo').value }).then(function (j) {
+    datos = j; $('#login').hidden = true; $('#app').hidden = false; $('#banner-demo').hidden = !DEMO; pintar();
+  });
+}
+
+/* ---------- cálculos ---------- */
+function calcular() {
+  var dias = Number($('#periodo').value), desde = sumarDias(-(dias - 1));
+  var todos = datos.leads;
+  var enPeriodo = todos.filter(function (l) { return diaAR(Date.parse(l.creado)) >= desde; });
+  var reservas = todos.filter(function (l) { return l.status === 'reservo' && diaAR(Date.parse(fechaReserva(l) || l.creado)) >= desde; });
+  var A = datos.anuncios && datos.anuncios.ok ? datos.anuncios.anuncios : null;
+  var r = { dias: dias, desde: desde, todos: todos, enPeriodo: enPeriodo, reservas: reservas, A: A };
+  r.consultasAnuncio = enPeriodo.filter(deAnuncio);
+  r.facturacion = reservas.reduce(function (s, l) { return s + (Number(l.valor) || 0); }, 0);
+  if (A) {
+    var tot = function (f, k) { return A.filter(f).reduce(function (s, a) { return s + (a[k] || 0); }, 0); };
+    var esWA = function (a) { return a.mensajes > 0; }, esWeb = function (a) { return !(a.mensajes > 0); };
+    r.gasto = tot(function () { return true; }, 'gasto');
+    r.gastoWA = tot(esWA, 'gasto'); r.mensajes = tot(esWA, 'mensajes');
+    r.gastoWeb = tot(esWeb, 'gasto'); r.clicsWeb = tot(esWeb, 'clics_enlace');
+    r.clics = tot(function () { return true; }, 'clics_enlace');
+    r.fuenteGasto = 'Meta';
+  } else {
+    var c = datos.config || {};
+    if (c.gasto > 0 && c.gasto_desde) { r.gasto = c.gasto; r.gastoWeb = c.gasto; r.fuenteGasto = 'manual'; r.manual = c; }
+  }
+  return r;
+}
+
+/* ---------- pintar ---------- */
+function pintar() {
+  var r = calcular();
+  var pp = $('#pill-pixel'); pp.className = 'pill ' + (datos.meta ? 'ok' : 'no'); pp.textContent = datos.meta ? '● Píxel conectado' : '● Píxel sin conectar';
+  var pa = $('#pill-ads'), ad = datos.anuncios || {};
+  pa.className = 'pill ' + (ad.ok ? 'ok' : 'no');
+  pa.textContent = ad.ok ? '● Anuncios al día' : (ad.motivo === 'error' ? '● Error leyendo anuncios' : '● Anuncios sin conectar');
+  pa.title = ad.error || '';
+  pintarHoy(); pintarKpis(r); pintarTablero(); pintarEmbudo(r); pintarAnuncios(r); pintarDesgloses(r);
+}
+
+function pintarHoy() {
+  var h = diaAR(), todos = datos.leads;
+  var nuevas = todos.filter(function (l) { return l.status === 'nuevo'; });
+  var viejas = nuevas.filter(function (l) { return Date.now() - Date.parse(l.creado) > 2 * 3600e3; });
+  var recon = todos.filter(function (l) { return l.status === 'recontacto' && l.recontactar && l.recontactar <= h; });
+  var prox = todos.filter(function (l) { return l.status === 'reservo' && l.fecha_festejo && l.fecha_festejo >= h && l.fecha_festejo <= sumarDias(14); });
+  $('#hoy').innerHTML = [
+    ['🆕', nuevas.length, 'consultas nuevas sin responder' + (viejas.length ? ' (' + viejas.length + ' hace más de 2 h)' : ''), nuevas.length ? 'roja' : '', 'nuevo'],
+    ['↻', recon.length, 'para recontactar hoy', recon.length ? 'roja' : '', 'recontacto'],
+    ['🎂', prox.length, 'festejos en los próximos 14 días', prox.length ? 'verde' : '', 'reservo']
+  ].map(function (a) {
+    return '<button class="alerta ' + a[3] + '" type="button" data-ir="' + a[4] + '"><span class="ic">' + a[0] + '</span><span><b>' + a[1] + '</b><span>' + a[2] + '</span></span></button>';
+  }).join('');
+  document.querySelectorAll('[data-ir]').forEach(function (b) {
+    b.addEventListener('click', function () { var c = document.querySelector('.col[data-s="' + b.dataset.ir + '"]'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }); } });
+  });
+}
+
+function semaforo(valor, objetivo) {
+  if (!(valor > 0) || !objetivo) return '';
+  return '<i class="semaforo ' + (valor <= objetivo ? 'bien' : valor <= objetivo * 1.5 ? 'medio' : 'mal') + '" title="Objetivo: ' + plata(objetivo) + '"></i>';
+}
+function pintarKpis(r) {
+  var nRes = r.reservas.length;
+  var cMsj = r.mensajes ? r.gastoWA / r.mensajes : 0;
+  var cClic = r.clicsWeb ? r.gastoWeb / r.clicsWeb : 0;
+  var cCons = r.consultasAnuncio.length && r.gastoWeb ? r.gastoWeb / r.consultasAnuncio.length : 0;
+  var cRes = nRes && r.gasto ? r.gasto / nRes : 0;
+  var roas = r.gasto ? r.facturacion / r.gasto : 0;
+  $('#bajada-plata').innerHTML = r.fuenteGasto === 'Meta' ? 'Gasto, clics y mensajes leídos de Meta en vivo · consultas y reservas, de este panel.'
+    : r.fuenteGasto === 'manual' ? 'Gasto cargado a mano (' + plata(r.manual.gasto) + '). Cuando el panel lea Meta, se completa solo.'
+    : 'El panel todavía no lee Meta. Podés <button class="btn btn-chico" type="button" id="b-gasto">cargar el gasto a mano</button>';
+  var k = [
+    { et: 'Invertido', v: r.gasto ? plata(r.gasto) : '—', s: r.gasto ? 'en ' + r.dias + ' días' : 'sin dato de gasto', c: 'fuerte' },
+    { et: 'Costo por mensaje', v: cMsj ? plata(cMsj) : '—', s: r.mensajes ? num(r.mensajes) + ' conversaciones de WhatsApp' : 'campaña de WhatsApp', sem: semaforo(cMsj, OBJ.mensaje) },
+    { et: 'Costo por clic', v: cClic ? plata(cClic) : '—', s: r.clicsWeb ? num(r.clicsWeb) + ' clics a la landing' : 'campaña a la landing', sem: semaforo(cClic, OBJ.clic) },
+    { et: 'Costo por consulta', v: cCons ? plata(cCons) : '—', s: num(r.consultasAnuncio.length) + ' calculadoras completas de anuncios', sem: semaforo(cCons, OBJ.consulta) },
+    { et: 'Reservas', v: num(nRes), s: 'Cierre: ' + pct(nRes, r.enPeriodo.length) + ' de ' + num(r.enPeriodo.length) + ' consultas' },
+    { et: 'Costo por reserva', v: cRes ? plata(cRes) : '—', s: nRes ? 'todo el gasto ÷ ' + nRes + ' reservas' : 'todavía sin reservas', sem: semaforo(cRes, OBJ.reserva) },
+    { et: 'Facturación reservada', v: plata(r.facturacion), s: roas ? 'Por cada $1 en anuncios volvieron ' + plata(roas) : 'valor de los festejos reservados', c: 'plata' }
+  ];
+  $('#kpis').innerHTML = k.map(function (x) {
+    return '<div class="kpi ' + (x.c || '') + '">' + (x.sem || '') + '<span class="et">' + x.et + '</span><b>' + x.v + '</b><small>' + x.s + '</small></div>';
+  }).join('');
+  var bg = $('#b-gasto'); if (bg) bg.addEventListener('click', abrirGasto);
+}
+
+function pintarTablero() {
+  var h = diaAR();
+  var activos = datos.leads.filter(function (l) {
+    if (!busqueda) return true;
+    return (l.nombre + ' ' + l.telefono + ' ' + (l.homenajeado || '')).toLowerCase().indexOf(busqueda) > -1;
+  });
+  $('#tablero').innerHTML = COLUMNAS.map(function (col) {
+    var items = activos.filter(function (l) { return l.status === col.s; });
+    if (col.s === 'recontacto') items.sort(function (a, b) { return (a.recontactar || '9') < (b.recontactar || '9') ? -1 : 1; });
+    if (col.s === 'reservo' || col.s === 'no_reservo') items.sort(function (a, b) { return (b.actualizado || b.creado) > (a.actualizado || a.creado) ? 1 : -1; });
+    var limite = verTodo[col.s] ? 999 : 12, mas = items.length - limite;
+    return '<div class="col" data-s="' + col.s + '"><h3>' + col.t + '<span class="n">' + items.length + '</span></h3>' +
+      (items.length ? items.slice(0, limite).map(function (l) { return tarjeta(l, h); }).join('') : '<p class="vacio">Nada por acá.</p>') +
+      (mas > 0 ? '<button class="btn btn-chico mas" type="button" data-mas="' + col.s + '">Ver ' + mas + ' más</button>' : '') + '</div>';
+  }).join('');
+  document.querySelectorAll('[data-mover]').forEach(function (b) { b.addEventListener('click', function () { mover(b.dataset.id, b.dataset.mover); }); });
+  document.querySelectorAll('[data-ficha]').forEach(function (b) { b.addEventListener('click', function () { abrirFicha(b.dataset.ficha); }); });
+  document.querySelectorAll('[data-mas]').forEach(function (b) { b.addEventListener('click', function () { verTodo[b.dataset.mas] = true; pintarTablero(); }); });
+}
+
+function tarjeta(l, h) {
+  var o = origen(l), wa = telWA(l.telefono), t = temperatura(l);
+  var etiq = { anuncio: '📣 ' + (l.utm_ad || l.utm_campaign || 'Anuncio'), organico: '🌐 Web sin anuncio', manual: '✍️ ' + (l.origen_manual || 'A mano') };
+  var fechas = [l.fecha_1, l.fecha_2, l.fecha_3].filter(Boolean);
+  var chips = '<span class="chip ' + o + '" title="' + esc(etiq[o]) + '">' + esc(etiq[o]) + '</span>';
+  var urgente = false;
+  if (l.status === 'nuevo' && Date.now() - Date.parse(l.creado) > 2 * 3600e3) { chips += '<span class="chip rojo">Esperando respuesta</span>'; urgente = true; }
+  if (l.status === 'recontacto' && l.recontactar) {
+    var vencido = l.recontactar <= h; urgente = vencido;
+    chips += '<span class="chip ' + (vencido ? 'rojo' : 'amarillo') + '">↻ ' + (l.recontactar === h ? 'Hoy' : vencido ? 'Atrasado (' + fechaCorta(l.recontactar) + ')' : fechaCorta(l.recontactar)) + '</span>';
+  }
+  if (l.status === 'no_reservo' && l.motivo_perdida) chips += '<span class="chip">' + esc(l.motivo_perdida) + '</span>';
+  var ev = EVENTO[l.status];
+  if (ev && l.eventos && l.eventos[ev]) {
+    var mal = String(l.eventos[ev]).indexOf('error') === 0;
+    chips += '<span class="chip meta' + (mal ? ' mal' : '') + '">' + (mal ? '⚠ Meta no recibió ' : '✓ Meta: ') + esc(ev) + '</span>';
+  }
+  var lineas = '<p class="linea">🎂 <b>' + esc(queFesteja(l)) + '</b></p>';
+  if (fechas.length) lineas += '<p class="linea">📅 ' + esc(fechas.map(fechaCorta).join(' · ')) + (l.turno ? ' · ' + esc(l.turno) : '') + '</p>';
+  if (l.ninos) lineas += '<p class="linea">👧 ' + l.ninos + (l.tipo_evento === 'egresaditos' ? ' egresaditos' : ' chicos · ' + (l.adultos || 0) + ' adultos') + '</p>';
+  if (l.status === 'reservo') lineas += '<p class="linea">✅ <b>' + plata(l.valor) + '</b>' + (l.fecha_festejo ? ' · festejo ' + esc(fechaCorta(l.fecha_festejo)) : '') + '</p>';
+  else if (l.precio_estimado) lineas += '<p class="linea">💰 Calculó <b>' + plata(l.precio_estimado) + '</b></p>';
+
+  var botones = {
+    nuevo: [['hablando', '💬 Le escribí'], ['reservo', '✓ Reservó', 'btn-verde']],
+    hablando: [['recontacto', '↻ Recontactar'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
+    recontacto: [['hablando', '💬 Respondió'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
+    reservo: [],
+    no_reservo: [['recontacto', '↻ Volver a intentar']]
+  }[l.status] || [];
+  var msg = encodeURIComponent('¡Hola ' + String(l.nombre || '').split(' ')[0] + '! Te escribo de Zorro, No Te Lo Llevés! 🦊');
+  var acc = (wa && l.status !== 'reservo' ? '<a class="btn wa" href="https://wa.me/' + wa + '?text=' + msg + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+    botones.map(function (b) { return '<button class="btn ' + (b[2] || '') + '" type="button" data-id="' + esc(l.id) + '" data-mover="' + b[0] + '">' + b[1] + '</button>'; }).join('');
+  return '<div class="card' + (urgente ? ' urgente' : '') + '"><div class="cab"><button class="nombre" type="button" data-ficha="' + esc(l.id) + '">' + esc(l.nombre) + '</button>' +
+    (t ? '<span class="temp ' + t[0] + '">' + t[1] + '</span>' : '') + '</div>' + lineas +
+    '<div class="chips">' + chips + '</div>' +
+    (acc ? '<div class="acc">' + acc + '</div>' : '') +
+    '<div class="pie"><span>' + esc(hace(l.creado)) + '</span><button type="button" data-ficha="' + esc(l.id) + '">Ficha y notas' + (l.notas ? ' 📝' : '') + '</button></div></div>';
+}
+
+function pintarEmbudo(r) {
+  var e = {}; ['visita', 'cal_visto', 'cal_iniciado', 'precio_visto', 'cal_completo', 'whatsapp'].forEach(function (k) { e[k] = 0; });
+  (datos.embudo || []).forEach(function (d) { for (var k in e) e[k] += d[k] || 0; });
+  var pasos = [];
+  if (r.clicsWeb) pasos.push(['Clics en los anuncios', r.clicsWeb]);
+  pasos.push(['Entraron a la landing', e.visita], ['Abrieron la calculadora', e.cal_visto], ['Empezaron a completarla', e.cal_iniciado],
+    ['Vieron el precio', e.precio_visto], ['La completaron', e.cal_completo], ['Fueron al WhatsApp', e.whatsapp]);
+  var landing = r.enPeriodo.filter(function (l) { return l.fuente === 'landing'; });
+  pasos.push(['Reservaron', landing.filter(function (l) { return l.status === 'reservo'; }).length, true]);
+  var max = Math.max.apply(null, pasos.map(function (p) { return p[1]; }).concat(1));
+  $('#embudo').innerHTML = pasos.map(function (p, i) {
+    var ant = i ? pasos[i - 1][1] : null;
+    return '<div class="fila-emb' + (p[2] ? ' ok' : '') + '"><span class="nom">' + p[0] + '</span><div class="bar"><i style="--p:' + Math.max(p[1] / max * 100, 0) + '%">' + num(p[1]) + '</i></div>' +
+      '<span class="pc">' + (ant != null && p[1] <= ant ? pct(p[1], ant) : '') + '</span></div>';
+  }).join('');
+}
+
+function pintarAnuncios(r) {
+  var filas = {}, A = r.A || [];
+  /* Una fila por anuncio dentro de cada campaña (el mismo anuncio puede estar en la de WhatsApp y en la de landing). */
+  function fila(campana, nombre) { var k = campana + '¦' + nombre; return filas[k] || (filas[k] = { nombre: nombre, campana: campana, gasto: 0, clics: 0, mensajes: 0, consultas: 0, reservas: 0, facturacion: 0 }); }
+  A.forEach(function (a) { var f = fila(a.campana || '', a.anuncio); f.gasto += a.gasto; f.clics += a.clics_enlace; f.mensajes += a.mensajes; f.web = !(a.mensajes > 0); });
+  /* La consulta de la landing va a la fila de Meta con ese anuncio en esa campaña; si no, a la de ese anuncio que manda a la web. */
+  function filaDeLead(l) {
+    var ad = l.utm_ad || l.utm_campaign || '(sin nombre)', camp = l.utm_campaign || '';
+    if (filas[camp + '¦' + ad]) return filas[camp + '¦' + ad];
+    var k = Object.keys(filas).filter(function (x) { return filas[x].nombre === ad && filas[x].web; })[0];
+    return k ? filas[k] : fila(camp, ad);
+  }
+  r.enPeriodo.forEach(function (l) { if (deAnuncio(l)) filaDeLead(l).consultas++; });
+  r.reservas.forEach(function (l) {
+    var f = deAnuncio(l) ? filaDeLead(l) : (l.fuente === 'manual' && /anuncio/i.test(l.origen_manual || '') ? fila('', '(WhatsApp directo, sin saber qué anuncio)') : null);
+    if (f) { f.reservas++; f.facturacion += Number(l.valor) || 0; }
+  });
+  var lista = Object.keys(filas).map(function (k) { return filas[k]; }).sort(function (a, b) { return b.reservas - a.reservas || b.gasto - a.gasto; });
+  var mejor = null;
+  lista.forEach(function (f) { if (f.reservas && f.gasto) { f.cpr = f.gasto / f.reservas; if (!mejor || f.cpr < mejor.cpr) mejor = f; } });
+  var t = $('#t-anuncios');
+  if (!lista.length) { t.innerHTML = '<tr><td class="vacio">Todavía no hay datos de anuncios en el período.</td></tr>'; }
+  else {
+    t.innerHTML = '<thead><tr><th>Anuncio</th><th class="num">Gasto</th><th class="num">Clics</th><th class="num">$/clic</th><th class="num">Mensajes</th><th class="num">$/mensaje</th><th class="num">Consultas</th><th class="num">Reservas</th><th class="num">$/reserva</th></tr></thead><tbody>' +
+      lista.map(function (f) {
+        return '<tr' + (f === mejor ? ' class="gana"' : '') + '><td class="nom">' + esc(f.nombre) + (f.campana ? '<small>' + esc(f.campana) + '</small>' : '') + '</td>' +
+          '<td class="num">' + (f.gasto ? plata(f.gasto) : '—') + '</td><td class="num">' + (f.clics ? num(f.clics) : '—') + '</td>' +
+          '<td class="num">' + (f.clics && f.gasto ? plata(f.gasto / f.clics) : '—') + '</td><td class="num">' + (f.mensajes ? num(f.mensajes) : '—') + '</td>' +
+          '<td class="num">' + (f.mensajes && f.gasto ? plata(f.gasto / f.mensajes) : '—') + '</td><td class="num">' + (f.consultas || '—') + '</td>' +
+          '<td class="num"><b>' + (f.reservas || '—') + '</b></td><td class="num">' + (f.cpr ? plata(f.cpr) : '—') + '</td></tr>';
+      }).join('') + '</tbody>';
+  }
+  $('#nota-anuncios').textContent = r.A ? 'Datos de Meta leídos ' + (datos.anuncios.leido ? hace(datos.anuncios.leido) : '') + ' (se refrescan cada 20 min). Las reservas de la campaña de WhatsApp se ven por anuncio solo si pasaron por la landing; las cargadas a mano suman en el total.'
+    : 'Cuando el panel lea Meta, acá aparece el gasto, los clics y los mensajes de cada anuncio.';
+}
+
+function pintarDesgloses(r) {
+  function contar(lista, f) {
+    var m = {}; lista.forEach(function (l) { var k = f(l); if (k) m[k] = (m[k] || 0) + 1; });
+    return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+  }
+  function caja(titulo, filas) {
+    var max = filas.reduce(function (s, f) { return Math.max(s, f[1]); }, 0);
+    return '<div class="caja"><h3>' + titulo + '</h3>' + (filas.length ? filas.slice(0, 7).map(function (f) {
+      return '<div class="barra" style="--p:' + Math.round(f[1] / max * 100) + '%"><span>' + esc(f[0]) + '</span><b>' + f[1] + '</b><i></i></div>';
+    }).join('') : '<p class="vacio">Todavía no hay datos.</p>') + '</div>';
+  }
+  var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  var BOTON = { hero: 'Botón principal', header: 'Menú de arriba', barra: 'Barra fija (celular)', pagos: 'Sección de cuotas', clima: 'Sección de clima', como: 'Cómo reservar', cierre: 'Cierre', manual: 'Cargado a mano' };
+  var noRes = r.todos.filter(function (l) { return l.status === 'no_reservo' && diaAR(Date.parse(l.actualizado || l.creado)) >= r.desde; });
+  $('#desgloses').innerHTML =
+    caja('Qué tan decididos llegan', contar(r.enPeriodo, function (l) { var t = temperatura(l); return t ? t[1] : 'Sin dato'; })) +
+    caja('Por qué no reservaron', contar(noRes, function (l) { return l.motivo_perdida || 'Sin motivo'; })) +
+    caja('Para qué mes', contar(r.enPeriodo, function (l) { return l.fecha_1 ? MESES[+l.fecha_1.slice(5, 7) - 1] : ''; })) +
+    caja('Qué festejan', contar(r.enPeriodo, function (l) { return l.tipo_evento === 'egresaditos' ? 'Egresaditos' : l.edad_cumple ? 'Cumple de ' + l.edad_cumple : (l.tipo_evento || ''); })) +
+    caja('De dónde vienen', contar(r.enPeriodo, function (l) { return { anuncio: 'Anuncios (landing)', organico: 'Landing sin anuncio', manual: l.origen_manual || 'A mano' }[origen(l)]; })) +
+    caja('Qué botón tocaron', contar(r.enPeriodo.filter(function (l) { return l.fuente === 'landing'; }), function (l) { return BOTON[l.cta] || l.cta; }));
+}
+
+/* ---------- mover de columna ---------- */
+function mover(id, status) {
+  var l = datos.leads.find(function (x) { return x.id === id; });
+  if (status === 'reservo') {
+    var d = $('#d-reservo'), f = d.querySelector('form'); f.reset();
+    f.valor.value = l.precio_estimado || ''; f.fecha_festejo.value = l.fecha_1 || '';
+    d.showModal();
+    d.onclose = function () { d.onclose = null; if (d.returnValue === 'ok') enviarEstado(id, status, { valor: f.valor.value, fecha_festejo: f.fecha_festejo.value, nota: f.nota.value }); };
+    return;
+  }
+  if (status === 'recontacto') {
+    var d2 = $('#d-recontacto'), f2 = d2.querySelector('form'); f2.reset();
+    d2.showModal();
+    d2.onclose = function () {
+      d2.onclose = null; if (d2.returnValue !== 'ok') return;
+      var cuando = f2.recontactar.value || sumarDias(Number((f2.querySelector('[name=cuando]:checked') || {}).value || 2));
+      enviarEstado(id, status, { recontactar: cuando, nota: f2.nota.value });
+    };
+    return;
+  }
+  if (status === 'no_reservo') {
+    var d3 = $('#d-noreservo'), f3 = d3.querySelector('form'); f3.reset();
+    d3.showModal();
+    d3.onclose = function () {
+      d3.onclose = null; if (d3.returnValue !== 'ok') return;
+      enviarEstado(id, status, { motivo_perdida: (f3.querySelector('[name=motivo_perdida]:checked') || {}).value || 'Otro', nota: f3.nota.value });
+    };
+    return;
+  }
+  enviarEstado(id, status, {});
+}
+function enviarEstado(id, status, extra) {
+  api('estado', Object.assign({ id: id, status: status }, extra)).then(function (j) {
+    var i = datos.leads.findIndex(function (x) { return x.id === id; });
+    datos.leads[i] = j.lead; pintar();
+    var festejo = status === 'reservo' ? '¡Reserva cargada! 🎉 ' : '';
+    toast(festejo + (j.capi === 'enviado' ? 'Meta ya lo sabe ✓' : (j.capi === 'omitido' ? 'Listo' : 'Guardado, pero Meta dio error: ' + j.capi)));
+  }).catch(function (e) { toast(e.message); });
+}
+
+/* ---------- ficha ---------- */
+var NOMBRE_ESTADO = { nuevo: 'Nueva', hablando: 'Hablando', recontacto: 'Recontactar', reservo: 'Reservó', no_reservo: 'No reservó' };
+function abrirFicha(id) {
+  var l = datos.leads.find(function (x) { return x.id === id; });
+  var d = $('#d-ficha'), f = d.querySelector('form');
+  $('#ficha-nombre').textContent = l.nombre;
+  $('#ficha-sub').textContent = queFesteja(l) + ' · consultó ' + hace(l.creado);
+  var filas = [
+    ['WhatsApp', l.telefono], ['Fechas', [l.fecha_1, l.fecha_2, l.fecha_3].filter(Boolean).map(fechaCorta).join(' · ') + (l.turno ? ' (' + l.turno + ')' : '')],
+    ['Invitados', l.ninos ? l.ninos + ' chicos · ' + (l.adultos || 0) + ' adultos' + (l.entra_en_base === 'no' ? ' (pasa el paquete base)' : '') : ''],
+    ['Calculó', l.precio_estimado ? plata(l.precio_estimado) : ''], ['Etapa', l.etapa], ['Estado', NOMBRE_ESTADO[l.status]],
+    ['Reserva', l.status === 'reservo' ? plata(l.valor) + (l.fecha_festejo ? ' · festejo ' + fechaCorta(l.fecha_festejo) : '') : ''],
+    ['No reservó por', l.motivo_perdida], ['Llegó por', origen(l) === 'manual' ? l.origen_manual : origen(l) === 'anuncio' ? 'Anuncio: ' + (l.utm_ad || l.utm_campaign) : 'La web, sin anuncio'],
+    ['Conjunto', l.utm_adset]
+  ].filter(function (x) { return x[1]; });
+  $('#ficha-datos').innerHTML = filas.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
+  $('#ficha-historial').innerHTML = (l.historial || []).map(function (h) {
+    return '<li>' + esc(new Date(h.fecha).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' · ' + esc(NOMBRE_ESTADO[h.status] || h.status) + (h.nota ? ' — ' + esc(h.nota) : '') + '</li>';
+  }).join('');
+  f.notas.value = l.notas || '';
+  d.showModal();
+  d.onclose = function () {
+    d.onclose = null; if (d.returnValue !== 'ok' || f.notas.value === (l.notas || '')) return;
+    api('nota', { id: id, notas: f.notas.value }).then(function () { l.notas = f.notas.value; pintarTablero(); toast('Notas guardadas'); }).catch(function (e) { toast(e.message); });
+  };
+}
+
+/* Chrome muestra la fecha según el idioma del navegador (a veces mes/día): abajo la escribimos en castellano. */
+document.querySelectorAll('dialog input[type=date]').forEach(function (inp) {
+  var s = document.createElement('span'); s.className = 'fecha-leida'; inp.insertAdjacentElement('afterend', s);
+  var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  var DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  inp.leer = function () { var v = inp.value; if (!v) { s.textContent = ''; return; } var p = v.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); s.textContent = '→ ' + DIA[d.getDay()] + ' ' + (+p[2]) + ' de ' + MES[+p[1] - 1] + ' de ' + p[0]; };
+  inp.addEventListener('input', inp.leer); inp.addEventListener('change', inp.leer);
+});
+function leerFechas(d) { d.querySelectorAll('input[type=date]').forEach(function (i) { if (i.leer) i.leer(); }); }
+var mostrarOriginal = HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal = function () { mostrarOriginal.call(this); leerFechas(this); };
+
+/* ---------- agregar a mano ---------- */
+$('#b-agregar').addEventListener('click', function () { var d = $('#d-agregar'); d.querySelector('form').reset(); d.showModal(); });
+$('#d-agregar').addEventListener('close', function () {
+  var d = $('#d-agregar'); if (d.returnValue !== 'ok') return;
+  var f = d.querySelector('form'), b = {};
+  ['nombre', 'telefono', 'origen_manual', 'tipo_evento', 'edad_cumple', 'fecha_1', 'turno', 'etapa', 'notas'].forEach(function (n) { b[n] = f.elements[n].value; });
+  api('manual', b).then(function (j) { datos.leads.unshift(j.lead); pintar(); toast('Consulta agregada'); }).catch(function (e) { toast(e.message); });
+});
+
+/* ---------- gasto manual ---------- */
+function abrirGasto() {
+  var d = $('#d-gasto'), f = d.querySelector('form'), c = datos.config || {};
+  f.gasto.value = c.gasto || ''; f.gasto_desde.value = c.gasto_desde || sumarDias(-29); f.gasto_hasta.value = c.gasto_hasta || '';
+  d.showModal();
+}
+$('#d-gasto').addEventListener('close', function () {
+  var d = $('#d-gasto'); if (d.returnValue !== 'ok') return;
+  var f = d.querySelector('form');
+  api('config', { gasto: f.gasto.value, gasto_desde: f.gasto_desde.value, gasto_hasta: f.gasto_hasta.value })
+    .then(function (j) { datos.config = j.config; pintar(); toast('Gasto guardado'); }).catch(function (e) { toast(e.message); });
+});
+
+/* =====================================================================
+   MODO DEMO: datos inventados para mostrar el panel sin la planilla.
+   ===================================================================== */
+var demoDatos = null;
+function demoApi(accion, b) {
+  if (!demoDatos) demoDatos = armarDemo();
+  if (accion === 'leads') return JSON.parse(JSON.stringify(demoDatos));
+  var l = b.id && demoDatos.leads.find(function (x) { return x.id === b.id; });
+  var ahora = new Date().toISOString();
+  if (accion === 'estado') {
+    l.status = b.status; l.actualizado = ahora; l.historial = (l.historial || []).concat({ status: b.status, fecha: ahora, nota: b.nota || undefined });
+    if (b.status === 'reservo') { l.valor = Number(String(b.valor).replace(/\D/g, '')); l.fecha_festejo = b.fecha_festejo; }
+    if (b.status === 'recontacto') l.recontactar = b.recontactar;
+    if (b.status === 'no_reservo') l.motivo_perdida = b.motivo_perdida;
+    var ev = { hablando: 'Contactado', reservo: 'Purchase' }[b.status];
+    if (ev) { l.eventos = l.eventos || {}; l.eventos[ev] = ahora; }
+    return { ok: true, lead: JSON.parse(JSON.stringify(l)), capi: ev ? 'enviado' : 'omitido' };
+  }
+  if (accion === 'nota') { l.notas = b.notas; return { ok: true }; }
+  if (accion === 'manual') {
+    var n = Object.assign({ id: 'm' + Date.now(), creado: ahora, fuente: 'manual', status: 'nuevo', motivo: 'calificado', historial: [{ status: 'nuevo', fecha: ahora }], eventos: {} }, b);
+    demoDatos.leads.unshift(n); return { ok: true, lead: JSON.parse(JSON.stringify(n)) };
+  }
+  if (accion === 'config') { demoDatos.config = { gasto: Number(b.gasto), gasto_desde: b.gasto_desde, gasto_hasta: b.gasto_hasta }; return { ok: true, config: demoDatos.config }; }
+  return { ok: true };
+}
+function armarDemo() {
+  var nombres = ['Laura Gómez', 'Carolina', 'Vicky Ruiz', 'Mariano', 'Sofía L.', 'Agustina', 'Florencia Paz', 'Javier', 'Romina', 'Lucía Bianchi', 'Paula', 'Natalia S.', 'Ezequiel', 'Daniela', 'Mercedes', 'Belén', 'Gabriela', 'Tomás', 'Valeria', 'Andrea'];
+  var hom = ['Benja', 'Mora', 'Lola', 'Thiago', 'Emma', 'Bauti', 'Olivia', 'Santi', 'Isa', 'Felipe'];
+  var ads = ['Almendra / recorrido del salón', 'UGC - Vicky', 'Recomendación', 'LLUVIA 3:2:2'];
+  var etapas = ['quiero reservar', 'quiero reservar', 'comparando salones', 'comparando salones', 'recién averiguo'];
+  var estados = ['nuevo', 'nuevo', 'nuevo', 'hablando', 'hablando', 'hablando', 'recontacto', 'recontacto', 'recontacto', 'reservo', 'reservo', 'reservo', 'reservo', 'no_reservo', 'no_reservo', 'no_reservo', 'hablando', 'nuevo', 'recontacto', 'reservo'];
+  var motivosNo = ['Precio', 'Fecha ocupada', 'No respondió más'];
+  var leads = nombres.map(function (n, i) {
+    var creado = new Date(Date.now() - (i * 1.4 + (i < 3 ? 0.05 * (i + 1) : 0.3)) * 864e5).toISOString();
+    var manual = i % 7 === 5, deAd = !manual && i % 5 !== 3;
+    var mes = i % 3 === 0 ? '2027-01' : i % 3 === 1 ? '2027-02' : '2026-12';
+    var dia = ('0' + (9 + i % 18)).slice(-2);
+    var st = estados[i];
+    var l = {
+      id: 'd' + i, creado: creado, nombre: n, telefono: '11 5' + (100 + i) + '-' + (4000 + i * 37), tipo_evento: i === 8 ? 'egresaditos' : 'cumpleaños',
+      edad_cumple: i === 8 ? '' : String(3 + i % 7), homenajeado: hom[i % hom.length], fecha_1: mes + '-' + dia, fecha_2: i % 2 ? mes + '-' + ('0' + (10 + i % 15)).slice(-2) : '',
+      turno: i % 3 ? 'tarde' : 'mañana', ninos: 18 + i % 12, adultos: 12 + i % 15, precio_estimado: i % 4 === 0 ? 620000 : 750000,
+      etapa: etapas[i % etapas.length], motivo: 'calificado', status: st, fuente: manual ? 'manual' : 'landing', origen_manual: manual ? 'WhatsApp (anuncio)' : '',
+      cta: ['hero', 'barra', 'pagos', 'header', 'como'][i % 5], utm_source: deAd ? 'facebook' : '', utm_campaign: deAd ? 'ZNTLL - Landing' : '', utm_ad: deAd ? ads[i % ads.length] : '',
+      historial: [{ status: 'nuevo', fecha: creado }], eventos: { Lead: creado }
+    };
+    if (st !== 'nuevo') { l.historial.push({ status: st, fecha: new Date(Date.parse(creado) + 864e5).toISOString() }); l.actualizado = l.historial[1].fecha; }
+    if (st === 'reservo') { l.valor = l.precio_estimado; l.fecha_festejo = l.fecha_1; l.eventos.Purchase = l.actualizado; }
+    if (st === 'recontacto') l.recontactar = sumarDias(i % 3 === 0 ? 0 : i % 3 === 1 ? -1 : 2);
+    if (st === 'no_reservo') l.motivo_perdida = motivosNo[i % 3];
+    if (st === 'hablando') l.eventos.Contactado = l.actualizado;
+    if (i === 3) l.notas = 'Quiere el sábado a la tarde. Lo charla con el papá.';
+    return l;
+  });
+  var embudo = [];
+  for (var d = 0; d < 30; d++) embudo.push({ dia: sumarDias(-d), visita: 9 + d % 4, cal_visto: 5 + d % 3, cal_iniciado: 3 + d % 3, precio_visto: 2 + d % 2, cal_completo: 1 + d % 2, whatsapp: 1 + d % 2 });
+  var A = [
+    { campana: 'ZNTLL - CAMPAÑA VENTAS WHATSAPP', anuncio: 'Almendra / recorrido del salón', gasto: 82000, clics_enlace: 0, mensajes: 50 },
+    { campana: 'ZNTLL - CAMPAÑA VENTAS WHATSAPP', anuncio: 'UGC - Vicky', gasto: 61000, clics_enlace: 0, mensajes: 31 },
+    { campana: 'ZNTLL - CAMPAÑA VENTAS WHATSAPP', anuncio: 'Lucas - Clima - ENERO/FEBRERO', gasto: 40000, clics_enlace: 0, mensajes: 12 },
+    { campana: 'ZNTLL - Landing', anuncio: 'Almendra / recorrido del salón', gasto: 38000, clics_enlace: 120, mensajes: 0 },
+    { campana: 'ZNTLL - Landing', anuncio: 'UGC - Vicky', gasto: 30000, clics_enlace: 88, mensajes: 0 },
+    { campana: 'ZNTLL - Landing', anuncio: 'Recomendación', gasto: 22000, clics_enlace: 70, mensajes: 0 },
+    { campana: 'ZNTLL - Landing', anuncio: 'LLUVIA 3:2:2', gasto: 18000, clics_enlace: 41, mensajes: 0 }
+  ];
+  return { leads: leads, embudo: embudo, config: {}, meta: true, anuncios: { ok: true, anuncios: A, leido: new Date(Date.now() - 6 * 60000).toISOString() } };
+}
+
+/* entrar directo si la clave quedó en la sesión, o en modo demo */
+if (DEMO) cargar(); else if (clave) cargar().catch(function () { salir(); });
+</script>
+</body>
+</html>
