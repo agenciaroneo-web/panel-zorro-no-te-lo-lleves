@@ -70,6 +70,20 @@ label > input,label > select,label > textarea{margin-top:5px;font-weight:600}
 @keyframes volar{0%{transform:translate(0,0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--g)) scale(1.2);opacity:0}}
 @keyframes aparecer{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){.login *,.login *::after,.entrando{animation:none!important}.login .hoja{display:none}}
+/* botón Actualizar: gira mientras busca y larga un destello al terminar */
+#b-actualizar{position:relative}
+#b-actualizar .giro{display:inline-block;font-size:17px;line-height:1}
+#b-actualizar .luz-pasa{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+#b-actualizar .luz-pasa::before{content:"";position:absolute;inset:0 auto 0 -60%;width:45%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(246,108,43,.5),transparent);animation:pasar .7s ease-out forwards}
+#b-actualizar.girando{cursor:wait}
+#b-actualizar.girando .giro{animation:girar .7s linear infinite}
+#b-actualizar.listo{animation:resplandor .9s ease-out}
+#b-actualizar .chispa{position:absolute;left:50%;top:50%;font-style:normal;font-size:14px;line-height:1;opacity:0;pointer-events:none;z-index:5;animation:chispear .9s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes pasar{to{left:130%}}
+@keyframes resplandor{0%{box-shadow:inset 0 0 0 1.5px var(--naranja),0 0 0 0 rgba(246,108,43,.55)}100%{box-shadow:inset 0 0 0 1.5px var(--linea),0 0 0 16px rgba(246,108,43,0)}}
+@keyframes chispear{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}60%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--g)) scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){#b-actualizar,#b-actualizar .giro{animation:none!important}}
 .error{color:var(--rojo);font-size:13px;min-height:1.2em;margin-top:8px;font-weight:700}
 
 /* barra superior */
@@ -229,7 +243,7 @@ dialog .sub{font-size:13.5px;color:var(--gris);margin-bottom:16px}
       <option value="30" selected>Últimos 30 días</option>
       <option value="90">Últimos 90 días</option>
     </select>
-    <button class="btn" id="b-actualizar" type="button">↻ Actualizar</button>
+    <button class="btn" id="b-actualizar" type="button"><span class="giro" aria-hidden="true">↻</span> Actualizar</button>
     <button class="btn btn-naranja" id="b-agregar" type="button">+ Consulta</button>
     <button class="btn" id="b-salir" type="button">Salir</button>
   </header>
@@ -466,7 +480,29 @@ function destello(mostrar) {
 }
 function salir() { clave = ''; sessionStorage.removeItem('zp_clave'); $('#app').hidden = true; $('#login').hidden = false; if (DEMO) location.search = ''; }
 $('#b-salir').addEventListener('click', salir);
-$('#b-actualizar').addEventListener('click', function () { cargar().then(function () { toast('Actualizado'); }).catch(function (e) { toast(e.message); }); });
+$('#b-actualizar').addEventListener('click', function () {
+  var b = this, inicio = Date.now();
+  if (b.classList.contains('girando')) return;
+  b.classList.remove('listo'); b.classList.add('girando'); b.setAttribute('aria-busy', 'true');
+  /* aunque responda enseguida, siempre termina la vuelta */
+  function frenar(alFinal) {
+    var pasado = Date.now() - inicio, vuelta = 700;
+    setTimeout(function () { b.classList.remove('girando'); b.removeAttribute('aria-busy'); alFinal(); }, Math.max(1, Math.ceil(pasado / vuelta)) * vuelta - pasado);
+  }
+  cargar().then(function () { frenar(function () { chispas(b); toast('Actualizado'); }); })
+    .catch(function (e) { frenar(function () { toast(e.message); }); });
+});
+function chispas(b) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var html = '<span class="luz-pasa"></span>';
+  for (var n = 0; n < 10; n++) {
+    var a = n / 10 * Math.PI * 2;
+    html += '<i class="chispa" style="--x:' + Math.round(Math.cos(a) * 76) + 'px;--y:' + Math.round(Math.sin(a) * 42) + 'px;--g:' + (n % 2 ? 160 : -160) + 'deg">' + ['✨', '⭐', '🧡'][n % 3] + '</i>';
+  }
+  var capa = document.createElement('span'); capa.className = 'chispas'; capa.setAttribute('aria-hidden', 'true'); capa.innerHTML = html;
+  b.appendChild(capa); b.classList.add('listo');
+  setTimeout(function () { capa.remove(); b.classList.remove('listo'); }, 950);
+}
 $('#periodo').addEventListener('change', function () { cargar().catch(function (e) { toast(e.message); }); });
 $('#buscar').addEventListener('input', function (e) { busqueda = e.target.value.trim().toLowerCase(); pintarTablero(); });
 
