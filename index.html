@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Panel de festejos · Zorro, No Te Lo Llevés!</title>
+<title>Panel de festejos · ZORRO, NO TE LO LLEVES!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -31,13 +31,45 @@ label{display:block;font-size:13px;font-weight:800;margin-bottom:12px}
 label > input,label > select,label > textarea{margin-top:5px;font-weight:600}
 
 /* login */
-.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--petroleo)}
-.login form{background:#fff;border-radius:26px;padding:34px 30px;width:min(100%,360px);text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.25)}
-.login .logo{background:var(--petroleo);border-radius:16px;padding:14px 18px;margin:0 auto 18px;width:220px}
-.login .logo img{width:100%;display:block}
-.login h1{font:800 22px var(--titulos);margin-bottom:16px;color:var(--petroleo)}
-.login .btn{width:100%;margin-top:4px;padding:12px}
-.login .demo{display:block;margin-top:14px;font-size:13px;color:var(--gris)}
+.login{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 24px;color:#fff;
+  background:radial-gradient(120% 90% at 50% 0%,#0A8391 0%,var(--petroleo) 42%,#003D45 100%)}
+.login .luz{position:absolute;z-index:-1;border-radius:50%;filter:blur(60px);animation:deriva 14s ease-in-out infinite alternate}
+.login .luz.a{width:420px;height:420px;left:-110px;bottom:-120px;background:rgba(56,224,160,.34)}
+.login .luz.b{width:380px;height:380px;right:-100px;top:-90px;background:rgba(246,108,43,.32);animation-duration:18s;animation-direction:alternate-reverse}
+.login .hoja{position:absolute;z-index:-1;top:-60px;line-height:1;pointer-events:none;animation:caer linear infinite}
+.login .hoja i{display:block;font-style:normal;animation:mecer 3.6s ease-in-out infinite alternate}
+.login form{width:min(100%,360px);text-align:center;transition:transform .5s,opacity .5s}
+.login .logo{width:min(290px,78vw);display:block;margin:0 auto 14px;filter:drop-shadow(0 16px 22px rgba(0,25,30,.45));animation:flotar 4.6s ease-in-out infinite}
+.login h1{font:700 21px var(--titulos);margin-bottom:26px;color:#FFE7D6}
+.login .caja{display:block;padding:22px;border-radius:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);box-shadow:0 24px 50px rgba(0,30,35,.32);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.login label{text-align:left;color:#fff}
+.login input{font-size:17px;padding:13px 16px;border-radius:16px;border:2px solid transparent;color:var(--tinta)}
+.login input:focus{border-color:#FFB48A;box-shadow:0 0 0 4px rgba(255,180,138,.35)}
+.login .btn{position:relative;overflow:hidden;width:100%;padding:14px;font-size:17px;background:#D9531A;box-shadow:0 5px 0 #A63C0C;transition:transform .12s,box-shadow .12s}
+.login .btn:hover{background:#C94A15;box-shadow:0 5px 0 #A63C0C}
+.login .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #A63C0C}
+.login .btn::after{content:"";position:absolute;inset:0 auto 0 -60%;width:45%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:brillo 4.5s ease-in-out infinite}
+.login .btn:disabled{cursor:wait;opacity:.85}
+.login .error{color:#FFD3C2;margin:10px 0 0;min-height:0}
+.login .error:empty{display:none}
+.login .demo{display:inline-block;margin-top:18px;font-size:13.5px;color:rgba(255,255,255,.85)}
+.login.mal .caja{animation:sacudir .45s}
+.login.abriendo form{transform:scale(1.12);opacity:0}
+/* destello al entrar */
+.destello{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden}
+.destello::before{content:"";position:absolute;left:50%;top:42%;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#FFF3E4 45%,#FFC79F 75%,rgba(246,108,43,0) 100%);animation:estallar 1.25s cubic-bezier(.3,.7,.3,1) forwards}
+.destello i{position:absolute;left:50%;top:42%;font-style:normal;line-height:1;opacity:0;animation:volar 1.25s cubic-bezier(.15,.7,.3,1) .12s forwards}
+.entrando{animation:aparecer .6s ease-out}
+@keyframes flotar{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1deg)}}
+@keyframes deriva{to{transform:translate(60px,-40px) scale(1.15)}}
+@keyframes caer{to{transform:translateY(calc(100vh + 120px))}}
+@keyframes mecer{from{transform:translateX(-22px) rotate(-35deg)}to{transform:translateX(22px) rotate(40deg)}}
+@keyframes brillo{0%,55%{left:-60%}85%,100%{left:130%}}
+@keyframes sacudir{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@keyframes estallar{0%{transform:scale(0);opacity:1}45%{transform:scale(75);opacity:1}100%{transform:scale(80);opacity:0}}
+@keyframes volar{0%{transform:translate(0,0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--g)) scale(1.2);opacity:0}}
+@keyframes aparecer{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.login *,.login *::after,.entrando{animation:none!important}.login .hoja{display:none}}
 .error{color:var(--rojo);font-size:13px;min-height:1.2em;margin-top:8px;font-weight:700}
 
 /* barra superior */
@@ -163,12 +195,23 @@ dialog .sub{font-size:13.5px;color:var(--gris);margin-bottom:16px}
 
 <!-- ============ LOGIN ============ -->
 <section class="login" id="login">
+  <span class="luz a" aria-hidden="true"></span><span class="luz b" aria-hidden="true"></span>
+  <span class="hoja" aria-hidden="true" style="left:6%;font-size:30px;animation-duration:15s;animation-delay:-3s"><i>🍂</i></span>
+  <span class="hoja" aria-hidden="true" style="left:17%;font-size:20px;animation-duration:19s;animation-delay:-11s"><i>🍂</i></span>
+  <span class="hoja" aria-hidden="true" style="left:29%;font-size:26px;animation-duration:17s;animation-delay:-7s"><i>🍂</i></span>
+  <span class="hoja" aria-hidden="true" style="left:44%;font-size:18px;animation-duration:21s;animation-delay:-15s"><i>🍂</i></span>
+  <span class="hoja" aria-hidden="true" style="left:60%;font-size:24px;animation-duration:18s;animation-delay:-2s"><i>🍂</i></span>
+  <span class="hoja" aria-hidden="true" style="left:72%;font-size:32px;animation-duration:16s;animation-delay:-9s"><i>🍂</i></span>
+  <span class="hoja" aria-hidden="true" style="left:84%;font-size:20px;animation-duration:20s;animation-delay:-17s"><i>🍂</i></span>
+  <span class="hoja" aria-hidden="true" style="left:94%;font-size:27px;animation-duration:14s;animation-delay:-5s"><i>🍂</i></span>
   <form id="f-login">
-    <div class="logo"><img src="logo.svg" alt="Zorro, No Te Lo Llevés!"></div>
+    <img class="logo" src="logo.svg" alt="ZORRO, NO TE LO LLEVES!">
     <h1>Panel de festejos</h1>
-    <label>Clave<input type="password" name="clave" autocomplete="current-password" required></label>
-    <button class="btn btn-naranja" type="submit">Entrar</button>
-    <p class="error" id="login-error"></p>
+    <div class="caja">
+      <label>Clave<input type="password" name="clave" autocomplete="current-password" required></label>
+      <button class="btn btn-naranja" type="submit">Entrar</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </div>
     <a class="demo" href="?demo=1">Ver con datos de ejemplo</a>
   </form>
 </section>
@@ -177,7 +220,7 @@ dialog .sub{font-size:13.5px;color:var(--gris);margin-bottom:16px}
 <div id="app" hidden>
   <div class="banner-demo" id="banner-demo" hidden>Modo demo: son datos inventados para ver cómo funciona. Nada se guarda ni se manda a Meta.</div>
   <header class="top">
-    <div class="marca"><img src="logo.svg" alt="Zorro, No Te Lo Llevés!"><span>Panel de festejos</span></div>
+    <div class="marca"><img src="logo.svg" alt="ZORRO, NO TE LO LLEVES!"><span>Panel de festejos</span></div>
     <span class="pill" id="pill-pixel"></span>
     <span class="pill" id="pill-ads"></span>
     <select id="periodo" aria-label="Período">
@@ -398,19 +441,40 @@ function api(accion, cuerpo) {
 /* ---------- login ---------- */
 $('#f-login').addEventListener('submit', function (e) {
   e.preventDefault();
+  var b = e.target.querySelector('button'), caja = $('#login');
   clave = e.target.clave.value;
-  $('#login-error').textContent = '';
-  cargar().then(function () { sessionStorage.setItem('zp_clave', clave); }).catch(function (err) { $('#login-error').textContent = err.message; });
+  $('#login-error').textContent = ''; caja.classList.remove('mal');
+  b.disabled = true; b.textContent = 'Abriendo…';
+  cargar(destello).then(function () { sessionStorage.setItem('zp_clave', clave); e.target.reset(); })
+    .catch(function (err) { $('#login-error').textContent = err.message; caja.classList.add('mal'); })
+    .then(function () { b.disabled = false; b.textContent = 'Entrar'; });
 });
+/* Al entrar: un destello con hojas y estrellas, y detrás aparece el panel */
+function destello(mostrar) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { mostrar(); return; }
+  var d = document.createElement('div'), html = ''; d.className = 'destello'; d.setAttribute('aria-hidden', 'true');
+  for (var n = 0; n < 28; n++) {
+    var a = n / 28 * Math.PI * 2, lejos = 38 + Math.random() * 30;
+    html += '<i style="font-size:' + (18 + Math.random() * 20) + 'px;--x:' + (Math.cos(a) * lejos).toFixed(1) + 'vmax;--y:' + (Math.sin(a) * lejos).toFixed(1) + 'vmax;--g:' + Math.round(Math.random() * 720 - 360) + 'deg">' + ['🍂', '✨', '⭐', '🧡'][n % 4] + '</i>';
+  }
+  d.innerHTML = html; document.body.appendChild(d); $('#login').classList.add('abriendo');
+  setTimeout(function () {
+    mostrar(); $('#login').classList.remove('abriendo');
+    $('#app').classList.add('entrando');
+  }, 520);
+  setTimeout(function () { d.remove(); $('#app').classList.remove('entrando'); }, 1500);
+}
 function salir() { clave = ''; sessionStorage.removeItem('zp_clave'); $('#app').hidden = true; $('#login').hidden = false; if (DEMO) location.search = ''; }
 $('#b-salir').addEventListener('click', salir);
 $('#b-actualizar').addEventListener('click', function () { cargar().then(function () { toast('Actualizado'); }).catch(function (e) { toast(e.message); }); });
 $('#periodo').addEventListener('change', function () { cargar().catch(function (e) { toast(e.message); }); });
 $('#buscar').addEventListener('input', function (e) { busqueda = e.target.value.trim().toLowerCase(); pintarTablero(); });
 
-function cargar() {
+function cargar(entrada) {
   return api('leads', { dias: $('#periodo').value }).then(function (j) {
-    datos = j; $('#login').hidden = true; $('#app').hidden = false; $('#banner-demo').hidden = !DEMO; pintar();
+    datos = j;
+    function mostrar() { $('#login').hidden = true; $('#app').hidden = false; $('#banner-demo').hidden = !DEMO; pintar(); }
+    if (entrada) entrada(mostrar); else mostrar();
   });
 }
 
@@ -547,7 +611,7 @@ function tarjeta(l, h) {
     reservo: [],
     no_reservo: [['recontacto', '↻ Volver a intentar']]
   }[l.status] || [];
-  var msg = encodeURIComponent('¡Hola ' + String(l.nombre || '').split(' ')[0] + '! Te escribo de Zorro, No Te Lo Llevés! 🦊');
+  var msg = encodeURIComponent('¡Hola ' + String(l.nombre || '').split(' ')[0] + '! Te escribo de ZORRO, NO TE LO LLEVES! 🦊');
   var acc = (wa && l.status !== 'reservo' ? '<a class="btn wa" href="https://wa.me/' + wa + '?text=' + msg + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
     botones.map(function (b) { return '<button class="btn ' + (b[2] || '') + '" type="button" data-id="' + esc(l.id) + '" data-mover="' + b[0] + '">' + b[1] + '</button>'; }).join('');
   return '<div class="card' + (urgente ? ' urgente' : '') + '"><div class="cab"><button class="nombre" type="button" data-ficha="' + esc(l.id) + '">' + esc(l.nombre) + '</button>' +
