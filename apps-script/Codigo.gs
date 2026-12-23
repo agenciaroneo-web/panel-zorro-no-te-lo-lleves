@@ -28,7 +28,65 @@ var ESTADOS = ['nuevo', 'hablando', 'recontacto', 'reservo', 'no_reservo'];
 var EVENTO_DE = { hablando: 'Contactado', reservo: 'Purchase' };
 
 /* ---------------------------------------------------------------- entrada */
-function doGet() { return salida({ ok: true, servicio: 'Panel Zorro, No Te Lo Llevés!' }); }
+function doGet(e) {
+  if (e && e.parameter && e.parameter.precios) return salida(preciosVigentes());
+  return salida({ ok: true, servicio: 'Panel Zorro, No Te Lo Llevés!' });
+}
+
+/* ---------------------------------------------------------------- precios
+   La única fuente es la página de presupuestos que actualiza Yamila. Se lee cada 5 minutos.
+   Si no se puede leer, sirve la última copia buena por 24 horas; después la landing muestra "Valor a confirmar". */
+var URL_PRESUPUESTOS = 'https://presupuestos.zorronotelolleves.com/';
+var MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+function preciosVigentes() {
+  var cache = CacheService.getScriptCache(), guardado = cache.get('precios');
+  if (guardado) return JSON.parse(guardado);
+  var p;
+  try {
+    var r = UrlFetchApp.fetch(URL_PRESUPUESTOS + '?v=' + Date.now(), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('HTTP ' + r.getResponseCode());
+    p = extraerPrecios(r.getContentText('UTF-8'));
+    p.leido = new Date().toISOString();
+    PropertiesService.getScriptProperties().setProperty('PRECIOS_COPIA', JSON.stringify(p));
+  } catch (err) {
+    console.error('Precios: ' + (err.message || err));
+    try { p = JSON.parse(prop('PRECIOS_COPIA')); } catch (x) { p = null; }
+    if (!p || Date.now() - new Date(p.leido).getTime() > 864e5) p = { ok: false, error: String(err.message || err) };
+  }
+  cache.put('precios', JSON.stringify(p), p.ok ? 300 : 60);
+  return p;
+}
+
+/* Convierte el código de la página de presupuestos en precios por mes ("2027-01"). Si algo no cierra, tira error. */
+function extraerPrecios(html) {
+  function numero(re, nombre) { var m = re.exec(html), n = m ? Number(m[1]) : 0; if (!(n > 0)) throw new Error('no encontré ' + nombre); return n; }
+  function tabla(nombre) {
+    var m = new RegExp('var\\s+' + nombre + '\\s*=\\s*(\\{[^;]*\\})\\s*;').exec(html);
+    if (!m) throw new Error('no encontré ' + nombre);
+    var t = JSON.parse(m[1]), out = {};
+    Object.keys(t).forEach(function (k) {
+      var x = t[k], f = /^\s*([a-záéíóú]+)\s+(\d{4})\s*$/i.exec(x.label || ''), mes = f ? MESES_ES.indexOf(f[1].toLowerCase()) : -1;
+      if (mes < 0) throw new Error(nombre + ': no entiendo el mes "' + x.label + '"');
+      var o = { label: f[1].toLowerCase() + ' ' + f[2] };
+      ['fds', 'semana_t', 'semana_m', 'manana'].forEach(function (d) {
+        if (!(Number(x[d]) >= 100000)) throw new Error(nombre + ' ' + x.label + ': precio raro en ' + d);
+        o[d] = Number(x[d]);
+      });
+      if (x.lowcost && x.antes) { o.antes = x.antes; o.etiqueta = String(x.etiqueta || ''); }
+      if (x.aviso) o.aviso = String(x.aviso);
+      out[f[2] + '-' + ('0' + (mes + 1)).slice(-2)] = o;
+    });
+    if (!Object.keys(out).length) throw new Error(nombre + ' está vacía');
+    return out;
+  }
+  return {
+    ok: true,
+    sena: numero(/var\s+sena\s*=\s*(\d+)\s*;/, 'la seña'),
+    egresadito: numero(/var\s+PRECIO_EGRESA_POR_EGRESADITO\s*=\s*(\d+)\s*;/, 'el precio de egresaditos'),
+    cumple: tabla('PRECIOS_CUMPLE'), cumple_9a12: tabla('PRECIOS_9A12'), bautismo: tabla('PRECIOS_BAUTISMO')
+  };
+}
 
 function doPost(e) {
   var b;

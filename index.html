@@ -626,7 +626,7 @@ function pintarEmbudo(r) {
   (datos.embudo || []).forEach(function (d) { for (var k in e) e[k] += d[k] || 0; });
   var pasos = [];
   if (r.clicsWeb) pasos.push(['Clics en los anuncios', r.clicsWeb]);
-  pasos.push(['Entraron a la landing', e.visita], ['Abrieron la calculadora', e.cal_visto], ['Empezaron a completarla', e.cal_iniciado],
+  pasos.push(['Visitas a la landing', e.visita], ['Abrieron la calculadora', e.cal_visto], ['Empezaron a completarla', e.cal_iniciado],
     ['Vieron el precio', e.precio_visto], ['La completaron', e.cal_completo], ['Fueron al WhatsApp', e.whatsapp]);
   var landing = r.enPeriodo.filter(function (l) { return l.fuente === 'landing'; });
   pasos.push(['Reservaron', landing.filter(function (l) { return l.status === 'reservo'; }).length, true]);
