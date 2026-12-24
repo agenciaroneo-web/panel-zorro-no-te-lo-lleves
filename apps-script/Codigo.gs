@@ -95,6 +95,7 @@ function doPost(e) {
     switch (b.accion) {
       case 'lead': return salida(leadDeLanding(b));
       case 'evento': return salida(sumarEvento(b.e));
+      case 'aviso_merch': return salida(guardarAvisoMerch(b));
       case 'leads': exigirClave(b); return salida(listar(b.dias));
       case 'manual': exigirClave(b); return salida(agregarManual(b));
       case 'estado': exigirClave(b); return salida(cambiarEstado(b));
@@ -200,6 +201,25 @@ function leadDeLanding(b) {
   return { ok: true, capi: capi.ok ? 'enviado' : (capi.omitido ? 'omitido' : 'error') };
 }
 
+/* Mails de la web para avisar cuando salga el merch (hoja "Avisos merch"). No se repiten. */
+var HOJA_AVISOS = 'Avisos merch';
+function guardarAvisoMerch(b) {
+  if (b.web) return { ok: true }; // campo trampa para bots
+  var mail = texto(b.mail, 120).toLowerCase();
+  if (!/^[a-z0-9][^\s@,;<>"'()]*@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(mail)) return { error: 'mail inválido', codigo: 400 };
+  return conLock(function () {
+    var h = hoja(HOJA_AVISOS, ['fecha', 'mail']);
+    if (h.getRange('B:B').createTextFinder(mail).matchEntireCell(true).findNext()) return { ok: true };
+    if (h.getLastRow() > 5000) return { error: 'lista llena', codigo: 429 };
+    h.appendRow([Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd HH:mm'), mail]);
+    return { ok: true };
+  });
+}
+function avisosMerch() {
+  var h = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_AVISOS), n = h ? h.getLastRow() : 0;
+  return n > 1 ? h.getRange(2, 2, n - 1, 1).getValues().map(function (f) { return String(f[0]); }).filter(String) : [];
+}
+
 function sumarEvento(paso) {
   if (PASOS_EMBUDO.indexOf(paso) < 0) return { error: 'evento desconocido', codigo: 400 };
   conLock(function () {
@@ -233,7 +253,7 @@ function listar(dias) {
 
   var config = {}; try { config = JSON.parse(prop('CONFIG') || '{}'); } catch (e) {}
   return {
-    leads: leads, embudo: embudo, config: config,
+    leads: leads, embudo: embudo, config: config, avisos_merch: avisosMerch(),
     meta: Boolean(prop('META_TOKEN') && prop('META_PIXEL_ID')),
     anuncios: anunciosDeMeta(desde, hoy())
   };

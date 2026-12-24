@@ -735,6 +735,11 @@ function pintarAnuncios(r) {
     : 'Cuando el panel lea Meta, acá aparece el gasto, los clics y los mensajes de cada anuncio.';
 }
 
+/* Mails que dejaron en la web para enterarse del merch */
+function cajaMerch(mails) {
+  return '<div class="caja"><h3>Avisos del merch</h3>' + (mails.length ? '<p>' + (mails.length === 1 ? '1 persona espera' : mails.length + ' personas esperan') + ' el aviso.</p><details><summary>Ver los mails</summary><p style="user-select:all;overflow-wrap:anywhere">' + mails.map(esc).join(', ') + '</p></details>' : '<p class="vacio">Todavía nadie dejó su mail.</p>') + '</div>';
+}
+
 function pintarDesgloses(r) {
   function contar(lista, f) {
     var m = {}; lista.forEach(function (l) { var k = f(l); if (k) m[k] = (m[k] || 0) + 1; });
@@ -747,15 +752,16 @@ function pintarDesgloses(r) {
     }).join('') : '<p class="vacio">Todavía no hay datos.</p>') + '</div>';
   }
   var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-  var BOTON = { hero: 'Botón principal', header: 'Menú de arriba', barra: 'Barra fija (celular)', pagos: 'Sección de cuotas', clima: 'Sección de clima', como: 'Cómo reservar', cierre: 'Cierre', manual: 'Cargado a mano' };
+  var BOTON = { hero: 'Botón principal', header: 'Menú de arriba', barra: 'Barra fija (celular)', pagos: 'Sección de cuotas', clima: 'Sección de clima', como: 'Cómo reservar', cierre: 'Cierre', web: 'Página web', manual: 'Cargado a mano' };
   var noRes = r.todos.filter(function (l) { return l.status === 'no_reservo' && diaAR(Date.parse(l.actualizado || l.creado)) >= r.desde; });
   $('#desgloses').innerHTML =
     caja('Qué tan decididos llegan', contar(r.enPeriodo, function (l) { var t = temperatura(l); return t ? t[1] : 'Sin dato'; })) +
     caja('Por qué no reservaron', contar(noRes, function (l) { return l.motivo_perdida || 'Sin motivo'; })) +
     caja('Para qué mes', contar(r.enPeriodo, function (l) { return l.fecha_1 ? MESES[+l.fecha_1.slice(5, 7) - 1] : ''; })) +
     caja('Qué festejan', contar(r.enPeriodo, function (l) { return l.tipo_evento === 'egresaditos' ? 'Egresaditos' : l.edad_cumple ? 'Cumple de ' + l.edad_cumple : (l.tipo_evento || ''); })) +
-    caja('De dónde vienen', contar(r.enPeriodo, function (l) { return { anuncio: 'Anuncios (landing)', organico: 'Landing sin anuncio', manual: l.origen_manual || 'A mano' }[origen(l)]; })) +
-    caja('Qué botón tocaron', contar(r.enPeriodo.filter(function (l) { return l.fuente === 'landing'; }), function (l) { return BOTON[l.cta] || l.cta; }));
+    caja('De dónde vienen', contar(r.enPeriodo, function (l) { return l.cta === 'web' ? 'Página web' : { anuncio: 'Anuncios (landing)', organico: 'Landing sin anuncio', manual: l.origen_manual || 'A mano' }[origen(l)]; })) +
+    caja('Qué botón tocaron', contar(r.enPeriodo.filter(function (l) { return l.fuente === 'landing'; }), function (l) { return BOTON[l.cta] || l.cta; })) +
+    cajaMerch(datos.avisos_merch || []);
 }
 
 /* ---------- mover de columna ---------- */
@@ -894,7 +900,7 @@ function abrirFicha(id) {
     ['Invitados', l.ninos ? l.ninos + ' chicos · ' + (l.adultos || 0) + ' adultos' + (l.entra_en_base === 'no' ? ' (pasa el paquete base)' : '') : ''],
     ['Calculó', l.precio_estimado ? plata(l.precio_estimado) : ''], ['Etapa', l.etapa], ['Estado', NOMBRE_ESTADO[l.status]],
     ['Reserva', l.status === 'reservo' ? plata(l.valor) + (l.fecha_festejo ? ' · festejo ' + fechaCorta(l.fecha_festejo) : '') : ''],
-    ['No reservó por', l.motivo_perdida], ['Llegó por', origen(l) === 'manual' ? l.origen_manual : origen(l) === 'anuncio' ? 'Anuncio: ' + (l.utm_ad || l.utm_campaign) : 'La web, sin anuncio'],
+    ['No reservó por', l.motivo_perdida], ['Llegó por', origen(l) === 'manual' ? l.origen_manual : origen(l) === 'anuncio' ? 'Anuncio: ' + (l.utm_ad || l.utm_campaign) : l.cta === 'web' ? 'La página web' : 'La landing, sin anuncio'],
     ['Conjunto', l.utm_adset]
   ].filter(function (x) { return x[1]; });
   $('#ficha-datos').innerHTML = filas.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
@@ -1009,7 +1015,7 @@ function armarDemo() {
     { campana: 'ZNTLL - Landing', anuncio: 'Recomendación', gasto: 22000, clics_enlace: 70, mensajes: 0 },
     { campana: 'ZNTLL - Landing', anuncio: 'LLUVIA 3:2:2', gasto: 18000, clics_enlace: 41, mensajes: 0 }
   ];
-  return { leads: leads, embudo: embudo, config: {}, meta: true, anuncios: { ok: true, anuncios: A, leido: new Date(Date.now() - 6 * 60000).toISOString() } };
+  return { leads: leads, embudo: embudo, config: {}, avisos_merch: ['ejemplo1@mail.com', 'ejemplo2@mail.com'], meta: true, anuncios: { ok: true, anuncios: A, leido: new Date(Date.now() - 6 * 60000).toISOString() } };
 }
 
 /* entrar directo si la clave quedó en la sesión, o en modo demo */
