@@ -642,6 +642,8 @@ $('#tablero').addEventListener('click', function (e) {
   mover(b.dataset.id, b.dataset.mover);
 });
 
+/* Marca que ya se le volvió a escribir: queda en "Hablando" con la fecha, y sale de "Para hoy" */
+var RECONTACTADA = 'Recontactada';
 function tarjeta(l, h) {
   var o = origen(l), wa = telWA(l.telefono), t = temperatura(l);
   var etiq = { anuncio: '📣 ' + (l.utm_ad || l.utm_campaign || 'Anuncio'), organico: '🌐 Web sin anuncio', manual: '✍️ ' + (l.origen_manual || 'A mano') };
@@ -653,6 +655,8 @@ function tarjeta(l, h) {
     var vencido = l.recontactar <= h; urgente = vencido;
     chips += '<span class="chip ' + (vencido ? 'rojo' : 'amarillo') + '">↻ ' + (l.recontactar === h ? 'Hoy' : vencido ? 'Atrasado (' + fechaCorta(l.recontactar) + ')' : fechaCorta(l.recontactar)) + '</span>';
   }
+  var rec = (l.historial || []).filter(function (x) { return x.nota === RECONTACTADA; });
+  if (rec.length && l.status !== 'reservo') chips += '<span class="chip">✓ Recontactada ' + esc(fechaCorta(diaAR(Date.parse(rec[rec.length - 1].fecha)))) + (rec.length > 1 ? ' · ' + rec.length + ' veces' : '') + '</span>';
   if (l.status === 'no_reservo' && l.motivo_perdida) chips += '<span class="chip">' + esc(l.motivo_perdida) + '</span>';
   var ev = EVENTO[l.status];
   if (ev && l.eventos && l.eventos[ev]) {
@@ -667,8 +671,8 @@ function tarjeta(l, h) {
 
   var botones = {
     nuevo: [['hablando', '💬 Le escribí'], ['reservo', '✓ Reservó', 'btn-verde']],
-    hablando: [['recontacto', '↻ Recontactar'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
-    recontacto: [['hablando', '💬 Respondió'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
+    hablando: [['recontacto', '↻ Recontactar'], ['recontactada', '✓ Recontactada'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
+    recontacto: [['recontactada', '✓ Recontactada'], ['hablando', '💬 Respondió'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
     reservo: [],
     no_reservo: [['recontacto', '↻ Volver a intentar']]
   }[l.status] || [];
@@ -767,6 +771,7 @@ function pintarDesgloses(r) {
 /* ---------- mover de columna ---------- */
 function mover(id, status) {
   var l = datos.leads.find(function (x) { return x.id === id; });
+  if (status === 'recontactada') { enviarEstado(id, 'hablando', { nota: RECONTACTADA }); return; }
   if (status === 'reservo') {
     var d = $('#d-reservo'), f = d.querySelector('form'); f.reset();
     f.valor.value = l.precio_estimado || ''; f.fecha_festejo.value = l.fecha_1 || '';
@@ -813,7 +818,7 @@ function enviarEstado(id, status, extra) {
   if (status === 'no_reservo') { l.motivo_perdida = extra.motivo_perdida; l.recontactar = ''; }
   ultimoMovimiento = Date.now();
   volar(id, status);
-  toast(status === 'reservo' ? '¡Reserva cargada! 🎉' : l.nombre + ' → ' + COLUMNAS.find(function (c) { return c.s === status; }).t);
+  toast(status === 'reservo' ? '¡Reserva cargada! 🎉' : extra.nota === RECONTACTADA ? l.nombre + ': recontactada ✓' : l.nombre + ' → ' + COLUMNAS.find(function (c) { return c.s === status; }).t);
   g.cola = g.cola.then(function () { return api('estado', Object.assign({ id: id, status: status }, extra)); }).then(function (j) {
     g.firme = j.lead;
     if (g.n === turno) terminar(j.lead);
