@@ -165,6 +165,8 @@ main{padding:18px clamp(12px,3vw,32px) 60px;max-width:1560px;margin:0 auto}
 .card .nombre:hover{color:var(--petroleo);text-decoration:underline}
 .temp{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:none}
 .temp.caliente{background:#FFE0D1;color:#A83A08}.temp.tibio{background:#FFF0C2;color:#7A5300}.temp.frio{background:#DDEFF2;color:#00505A}
+.insignia{display:inline-grid;place-items:center;width:21px;height:21px;margin-left:6px;border-radius:50%;background:var(--verde);vertical-align:middle}
+.insignia svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .card .linea{margin-top:5px;color:var(--gris);font-weight:600}
 .card .linea b{color:var(--tinta)}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
@@ -582,7 +584,7 @@ function pintarHoy() {
   var h = diaAR(), todos = datos.leads;
   var nuevas = todos.filter(function (l) { return l.status === 'nuevo'; });
   var viejas = nuevas.filter(function (l) { return Date.now() - Date.parse(l.creado) > 2 * 3600e3; });
-  var recon = todos.filter(function (l) { return l.status === 'recontacto' && l.recontactar && l.recontactar <= h; });
+  var recon = todos.filter(function (l) { return l.status === 'recontacto' && l.recontactar && l.recontactar <= h && !yaRecontactada(l); });
   var prox = todos.filter(function (l) { return l.status === 'reservo' && l.fecha_festejo && l.fecha_festejo >= h && l.fecha_festejo <= sumarDias(14); });
   $('#hoy').innerHTML = [
     ['🆕', nuevas.length, 'consultas nuevas sin responder' + (viejas.length ? ' (' + viejas.length + ' hace más de 2 h)' : ''), nuevas.length ? 'roja' : '', 'nuevo'],
@@ -644,7 +646,7 @@ function pintarTablero() {
   });
   $('#tablero').innerHTML = COLUMNAS.map(function (col) {
     var items = activos.filter(function (l) { return l.status === col.s; });
-    if (col.s === 'recontacto') items.sort(function (a, b) { return (a.recontactar || '9') < (b.recontactar || '9') ? -1 : 1; });
+    if (col.s === 'recontacto') items.sort(function (a, b) { return yaRecontactada(a) - yaRecontactada(b) || ((a.recontactar || '9') < (b.recontactar || '9') ? -1 : 1); });
     if (col.s === 'reservo' || col.s === 'no_reservo') items.sort(function (a, b) { return (b.actualizado || b.creado) > (a.actualizado || a.creado) ? 1 : -1; });
     var limite = verTodo[col.s] ? 999 : 12, mas = items.length - limite;
     return '<div class="col" data-s="' + col.s + '"><h3>' + col.t + '<span class="n">' + items.length + '</span></h3>' +
@@ -663,8 +665,15 @@ $('#tablero').addEventListener('click', function (e) {
   mover(b.dataset.id, b.dataset.mover);
 });
 
-/* Marca que ya se le volvió a escribir: queda en "Hablando" con la fecha, y sale de "Para hoy" */
+/* Marca que ya se le volvió a escribir: la tarjeta se queda en su columna con una insignia, y sale de "Para hoy" */
 var RECONTACTADA = 'Recontactada';
+var INSIGNIA = '<span class="insignia" role="img" aria-label="Recontactada" title="Recontactada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.5v4.6h-4.6"/><path d="m8.6 12.2 2.5 2.5 4.6-5"/></svg></span>';
+/* Ya se la recontactó después de la última vez que se agendó: no queda nada pendiente */
+function yaRecontactada(l) {
+  if (l.status !== 'recontacto') return false;
+  var u = (l.historial || []).filter(function (x) { return x.status === 'recontacto' || x.nota === RECONTACTADA; }).pop();
+  return Boolean(u && u.nota === RECONTACTADA);
+}
 function tarjeta(l, h) {
   var o = origen(l), wa = telWA(l.telefono), t = temperatura(l);
   var etiq = { anuncio: '📣 ' + (l.utm_ad || l.utm_campaign || 'Anuncio'), organico: '🌐 Web sin anuncio', manual: '✍️ ' + (l.origen_manual || 'A mano') };
@@ -672,12 +681,12 @@ function tarjeta(l, h) {
   var chips = '<span class="chip ' + o + '" title="' + esc(etiq[o]) + '">' + esc(etiq[o]) + '</span>';
   var urgente = false;
   if (l.status === 'nuevo' && Date.now() - Date.parse(l.creado) > 2 * 3600e3) { chips += '<span class="chip rojo">Esperando respuesta</span>'; urgente = true; }
-  if (l.status === 'recontacto' && l.recontactar) {
+  if (l.status === 'recontacto' && l.recontactar && !yaRecontactada(l)) {
     var vencido = l.recontactar <= h; urgente = vencido;
     chips += '<span class="chip ' + (vencido ? 'rojo' : 'amarillo') + '">↻ ' + (l.recontactar === h ? 'Hoy' : vencido ? 'Atrasado (' + fechaCorta(l.recontactar) + ')' : fechaCorta(l.recontactar)) + '</span>';
   }
   var rec = (l.historial || []).filter(function (x) { return x.nota === RECONTACTADA; });
-  if (rec.length && l.status !== 'reservo') chips += '<span class="chip">✓ Recontactada ' + esc(fechaCorta(diaAR(Date.parse(rec[rec.length - 1].fecha)))) + (rec.length > 1 ? ' · ' + rec.length + ' veces' : '') + '</span>';
+  if (rec.length && l.status !== 'reservo') chips += '<span class="chip verde">✓ Recontactada ' + esc(fechaCorta(diaAR(Date.parse(rec[rec.length - 1].fecha)))) + (rec.length > 1 ? ' · ' + rec.length + ' veces' : '') + '</span>';
   if (l.status === 'no_reservo' && l.motivo_perdida) chips += '<span class="chip">' + esc(l.motivo_perdida) + '</span>';
   var ev = EVENTO[l.status];
   if (ev && l.eventos && l.eventos[ev]) {
@@ -693,14 +702,14 @@ function tarjeta(l, h) {
   var botones = {
     nuevo: [['hablando', '💬 Le escribí'], ['reservo', '✓ Reservó', 'btn-verde']],
     hablando: [['recontacto', '↻ Recontactar'], ['recontactada', '✓ Recontactada'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
-    recontacto: [['recontactada', '✓ Recontactada'], ['hablando', '💬 Respondió'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
+    recontacto: [yaRecontactada(l) ? ['recontacto', '↻ Otra fecha'] : ['recontactada', '✓ Recontactada'], ['hablando', '💬 Respondió'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
     reservo: [],
     no_reservo: [['recontacto', '↻ Volver a intentar']]
   }[l.status] || [];
   var msg = encodeURIComponent('¡Hola ' + String(l.nombre || '').split(' ')[0] + '! Te escribo de ZORRO, NO TE LO LLEVES! 🦊');
   var acc = (wa && l.status !== 'reservo' ? '<a class="btn wa" ' + (CELULAR ? 'href="whatsapp://send?phone=' + wa + '&text=' + msg + '"' : 'href="https://api.whatsapp.com/send?phone=' + wa + '&text=' + msg + '" target="_blank" rel="noopener"') + '>WhatsApp</a>' : '') +
     botones.map(function (b) { return '<button class="btn ' + (b[2] || '') + '" type="button" data-id="' + esc(l.id) + '" data-mover="' + b[0] + '">' + b[1] + '</button>'; }).join('');
-  return '<div class="card' + (urgente ? ' urgente' : '') + '" data-card="' + esc(l.id) + '"><div class="cab"><button class="nombre" type="button" data-ficha="' + esc(l.id) + '">' + esc(l.nombre) + '</button>' +
+  return '<div class="card' + (urgente ? ' urgente' : '') + '" data-card="' + esc(l.id) + '"><div class="cab"><button class="nombre" type="button" data-ficha="' + esc(l.id) + '">' + esc(l.nombre) + (rec.length && l.status !== 'reservo' ? INSIGNIA : '') + '</button>' +
     (t ? '<span class="temp ' + t[0] + '">' + t[1] + '</span>' : '') + '</div>' + lineas +
     '<div class="chips">' + chips + '</div>' +
     (acc ? '<div class="acc">' + acc + '</div>' : '') +
@@ -791,7 +800,7 @@ function pintarDesgloses(r) {
 /* ---------- mover de columna ---------- */
 function mover(id, status) {
   var l = datos.leads.find(function (x) { return x.id === id; });
-  if (status === 'recontactada') { enviarEstado(id, 'hablando', { nota: RECONTACTADA }); return; }
+  if (status === 'recontactada') { enviarEstado(id, l.status, { nota: RECONTACTADA, recontactar: l.recontactar }); return; }
   if (status === 'reservo') {
     var d = $('#d-reservo'), f = d.querySelector('form'); f.reset();
     f.valor.value = l.precio_estimado || ''; f.fecha_festejo.value = l.fecha_1 || '';
