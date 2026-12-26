@@ -7,6 +7,7 @@
      META_PIXEL_ID          → 1172175512297614 ("Zorro · Landing festejos"; lo carga configurarClaves)
      META_TOKEN             → token de la API de Conversiones (sin él no se avisa a Meta)
      META_AD_ACCOUNT        → 41360634 (para traer gasto, clics y mensajes de los anuncios)
+     META_CAMPANAS          → opcional: números de las campañas a mostrar, separados por coma (sin él, solo la de la landing)
      META_ADS_TOKEN         → token con permiso ads_read sobre esa cuenta (sin él, el panel no muestra los anuncios)
      META_TEST_EVENT_CODE   → solo para probar en "Probar eventos"; después borrarlo
    ===================================================================== */
@@ -329,14 +330,16 @@ function guardarConfig(b) {
 }
 
 /* ---------------------------------------------------------------- Meta: métricas de los anuncios (Marketing API)
-   Trae todo por campaña y por anuncio del período, y lo de hoy. Se guarda 4 minutos; el botón Actualizar pide lo último. */
+   Solo la campaña de la landing: es la que se está midiendo y no se mezcla con la de WhatsApp. Trae el período y lo de hoy. Se guarda 4 minutos; el botón Actualizar pide lo último. */
+var CAMPANAS_PANEL = '52658905036087'; // ZNTLL - LANDING FESTEJOS - ABO TEST
 function anunciosDeMeta(desde, hasta, fresco) {
   var cuenta = prop('META_AD_ACCOUNT').replace(/\D/g, ''), token = prop('META_ADS_TOKEN') || prop('META_TOKEN');
   if (!cuenta || !token) return { ok: false, motivo: 'sin_configurar' };
   if (!prop('META_ADS_TOKEN')) return { ok: false, motivo: 'sin_configurar' }; // el token de conversiones no puede leer anuncios
-  var clave = 'ads2_' + cuenta + '_' + desde + '_' + hasta, cache = CacheService.getScriptCache(), guardado = cache.get(clave);
+  var solo = String(prop('META_CAMPANAS') || CAMPANAS_PANEL).split(',').map(function (s) { return s.replace(/\D/g, ''); }).filter(Boolean);
+  var clave = 'ads3_' + cuenta + '_' + solo.join('-') + '_' + desde + '_' + hasta, cache = CacheService.getScriptCache(), guardado = cache.get(clave);
   if (guardado && !fresco) return JSON.parse(guardado);
-  var base = 'https://graph.facebook.com/v23.0/act_' + cuenta, fin = '&access_token=' + encodeURIComponent(token);
+  var base = 'https://graph.facebook.com/v23.0/act_' + cuenta, fin = '&filtering=' + encodeURIComponent(JSON.stringify([{ field: 'campaign.id', operator: 'IN', value: solo }])) + '&access_token=' + encodeURIComponent(token);
   var medidas = 'campaign_id,campaign_name,spend,impressions,reach,frequency,inline_link_clicks,actions';
   function rango(a, b) { return '&time_range=' + encodeURIComponent(JSON.stringify({ since: a, until: b })); }
   var pedidos = [
@@ -359,7 +362,7 @@ function anunciosDeMeta(desde, hasta, fresco) {
         filas = filas.concat(j.data || []);
         x = j.paging && j.paging.next ? UrlFetchApp.fetch(j.paging.next, { muteHttpExceptions: true }) : null;
       }
-      listas.push(filas);
+      listas.push(filas.filter(function (f) { return solo.indexOf(String(f.campaign_id || (f.campaign || {}).id)) >= 0; }));
     }
   } catch (e) { return { ok: false, motivo: 'error', error: 'No se pudo conectar con Meta' }; }
 
