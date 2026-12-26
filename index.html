@@ -166,6 +166,8 @@ main{padding:18px clamp(12px,3vw,32px) 60px;max-width:1560px;margin:0 auto}
 .temp{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:none}
 .temp.caliente{background:#FFE0D1;color:#A83A08}.temp.tibio{background:#FFF0C2;color:#7A5300}.temp.frio{background:#DDEFF2;color:#00505A}
 .insignia{display:inline-grid;place-items:center;width:21px;height:21px;margin-left:6px;border-radius:50%;background:var(--verde);vertical-align:middle}
+.insignia.chica{width:16px;height:16px;margin:-2px 5px 0 0;flex:none}.insignia.chica svg{width:10px;height:10px;stroke-width:3}
+.chip .insignia.chica{width:12px;height:12px;margin:-2px 4px 0 0}
 .insignia svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .card .linea{margin-top:5px;color:var(--gris);font-weight:600}
 .card .linea b{color:var(--tinta)}
@@ -174,8 +176,10 @@ main{padding:18px clamp(12px,3vw,32px) 60px;max-width:1560px;margin:0 auto}
 .chip.anuncio{background:#FFE3D3;color:#9A3A0B}.chip.organico{background:#DDEFF2;color:#00505A}.chip.manual{background:#ECE4F7;color:#4D3A80}
 .chip.rojo{background:var(--rojo);color:#fff}.chip.amarillo{background:#FFD36B;color:#5A3D00}.chip.verde{background:var(--verde);color:#fff}
 .chip.meta{background:#E7F0FF;color:#1D4FA8}.chip.meta.mal{background:var(--rojo-suave);color:var(--rojo)}
-.card .acc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
-.card .acc .btn{padding:7px 8px;font-size:12.5px}
+.card .acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.card .acc .btn{padding:7px 4px;font-size:12.5px;gap:4px;white-space:nowrap}
+.card .acc .btn:has(.insignia){font-size:12px}.card .acc .wa + .btn:last-child{grid-column:1/-1}
+.btn .insignia.chica{margin:0;width:15px;height:15px}
 .card .acc .wa{grid-column:1/-1;background:#25D366;color:#fff;box-shadow:none}
 .card .acc .wa:hover{background:#1DA851}
 .card .pie{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--tenue);font-weight:700}
@@ -649,7 +653,7 @@ function pintarTablero() {
     if (col.s === 'recontacto') items.sort(function (a, b) { return yaRecontactada(a) - yaRecontactada(b) || ((a.recontactar || '9') < (b.recontactar || '9') ? -1 : 1); });
     if (col.s === 'reservo' || col.s === 'no_reservo') items.sort(function (a, b) { return (b.actualizado || b.creado) > (a.actualizado || a.creado) ? 1 : -1; });
     var limite = verTodo[col.s] ? 999 : 12, mas = items.length - limite;
-    return '<div class="col" data-s="' + col.s + '"><h3>' + col.t + '<span class="n">' + items.length + '</span></h3>' +
+    return '<div class="col" data-s="' + col.s + '"><h3>' + (col.s === 'recontacto' ? '<span>' + INSIGNIA_CHICA + col.t.replace(/^[^A-Za-zÁ-ú]+/, '') + '</span>' : col.t) + '<span class="n">' + items.length + '</span></h3>' +
       (items.length ? items.slice(0, limite).map(function (l) { return tarjeta(l, h); }).join('') : '<p class="vacio">Nada por acá.</p>') +
       (mas > 0 ? '<button class="btn btn-chico mas" type="button" data-mas="' + col.s + '">Ver ' + mas + ' más</button>' : '') + '</div>';
   }).join('');
@@ -669,6 +673,13 @@ $('#tablero').addEventListener('click', function (e) {
 var RECONTACTADA = 'Recontactada';
 var INSIGNIA = '<span class="insignia" role="img" aria-label="Recontactada" title="Recontactada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.5v4.6h-4.6"/><path d="m8.6 12.2 2.5 2.5 4.6-5"/></svg></span>';
 /* Ya se la recontactó después de la última vez que se agendó: no queda nada pendiente */
+/* La misma insignia, chiquita, en los botones, la etiqueta y el título de la columna: así se entiende de qué es */
+var INSIGNIA_CHICA = INSIGNIA.replace('class="insignia" role="img" aria-label="Recontactada" title="Recontactada"', 'class="insignia chica" aria-hidden="true"');
+/* Días en que se la recontactó: varios toques en el mismo día cuentan como uno */
+function diasRecontacto(l) {
+  return (l.historial || []).filter(function (x) { return x.nota === RECONTACTADA; }).map(function (x) { return diaAR(Date.parse(x.fecha)); })
+    .filter(function (d, i, a) { return a.indexOf(d) === i; });
+}
 function yaRecontactada(l) {
   if (l.status !== 'recontacto') return false;
   var u = (l.historial || []).filter(function (x) { return x.status === 'recontacto' || x.nota === RECONTACTADA; }).pop();
@@ -685,8 +696,8 @@ function tarjeta(l, h) {
     var vencido = l.recontactar <= h; urgente = vencido;
     chips += '<span class="chip ' + (vencido ? 'rojo' : 'amarillo') + '">↻ ' + (l.recontactar === h ? 'Hoy' : vencido ? 'Atrasado (' + fechaCorta(l.recontactar) + ')' : fechaCorta(l.recontactar)) + '</span>';
   }
-  var rec = (l.historial || []).filter(function (x) { return x.nota === RECONTACTADA; });
-  if (rec.length && l.status !== 'reservo') chips += '<span class="chip verde">✓ Recontactada ' + esc(fechaCorta(diaAR(Date.parse(rec[rec.length - 1].fecha)))) + (rec.length > 1 ? ' · ' + rec.length + ' veces' : '') + '</span>';
+  var rec = diasRecontacto(l);
+  if (rec.length && l.status !== 'reservo') chips += '<span class="chip verde">' + INSIGNIA_CHICA + 'Recontactada ' + esc(fechaCorta(rec[rec.length - 1])) + (rec.length > 1 ? ' · ' + rec.length + ' veces' : '') + '</span>';
   if (l.status === 'no_reservo' && l.motivo_perdida) chips += '<span class="chip">' + esc(l.motivo_perdida) + '</span>';
   var ev = EVENTO[l.status];
   if (ev && l.eventos && l.eventos[ev]) {
@@ -701,8 +712,8 @@ function tarjeta(l, h) {
 
   var botones = {
     nuevo: [['hablando', '💬 Le escribí'], ['reservo', '✓ Reservó', 'btn-verde']],
-    hablando: [['recontacto', '↻ Recontactar'], ['recontactada', '✓ Recontactada'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
-    recontacto: [yaRecontactada(l) ? ['recontacto', '↻ Otra fecha'] : ['recontactada', '✓ Recontactada'], ['hablando', '💬 Respondió'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
+    hablando: [['recontacto', INSIGNIA_CHICA + 'Recontactar'], ['recontactada', INSIGNIA_CHICA + 'Recontactada'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
+    recontacto: [yaRecontactada(l) ? ['recontacto', '↻ Otra fecha'] : ['recontactada', INSIGNIA_CHICA + 'Recontactada'], ['hablando', '💬 Respondió'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
     reservo: [],
     no_reservo: [['recontacto', '↻ Volver a intentar']]
   }[l.status] || [];
@@ -800,7 +811,10 @@ function pintarDesgloses(r) {
 /* ---------- mover de columna ---------- */
 function mover(id, status) {
   var l = datos.leads.find(function (x) { return x.id === id; });
-  if (status === 'recontactada') { enviarEstado(id, l.status, { nota: RECONTACTADA, recontactar: l.recontactar }); return; }
+  if (status === 'recontactada') {
+    if (diasRecontacto(l).indexOf(diaAR()) >= 0 && (l.status !== 'recontacto' || yaRecontactada(l))) { toast(l.nombre + ' ya está marcada como recontactada hoy'); return; }
+    enviarEstado(id, l.status, { nota: RECONTACTADA, recontactar: l.recontactar }); return;
+  }
   if (status === 'reservo') {
     var d = $('#d-reservo'), f = d.querySelector('form'); f.reset();
     f.valor.value = l.precio_estimado || ''; f.fecha_festejo.value = l.fecha_1 || '';
@@ -938,10 +952,12 @@ function abrirFicha(id) {
     ['Conjunto', l.utm_adset]
   ].filter(function (x) { return x[1]; });
   $('#ficha-datos').innerHTML = filas.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
-  $('#ficha-historial').innerHTML = (l.historial || []).map(function (h) {
+  $('#ficha-historial').innerHTML = (l.historial || []).filter(function (h, i, a) {
+    return h.nota !== RECONTACTADA || !a.slice(0, i).some(function (x) { return x.nota === RECONTACTADA && x.status === h.status && diaAR(Date.parse(x.fecha)) === diaAR(Date.parse(h.fecha)); });
+  }).map(function (h) {
     return '<li>' + esc(new Date(h.fecha).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' · ' + esc(NOMBRE_ESTADO[h.status] || h.status) + (h.nota ? ' — ' + esc(h.nota) : '') + '</li>';
   }).join('');
-  f.notas.value = l.notas || '';
+  f.notas.value = String(l.notas || '').split('\n').filter(function (x, i, a) { return !/^\d\d\/\d\d: Recontactada$/.test(x) || a.indexOf(x) === i; }).join('\n');
   d.showModal();
   d.onclose = function () {
     d.onclose = null; if (d.returnValue !== 'ok' || f.notas.value === (l.notas || '')) return;
