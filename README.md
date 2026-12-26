@@ -21,7 +21,7 @@ Esa URL no es secreta. Lo secreto queda en las **Propiedades del script**, nunca
 | `META_PIXEL_ID` | `1172175512297614` ("Zorro · Landing festejos"). Es el mismo que va en `MEDICION.PIXEL_ID`. Lo carga `configurarClaves()` |
 | `META_TOKEN` | Token de la API de Conversiones de ese píxel. Sin él, Meta no recibe las reservas |
 | `META_AD_ACCOUNT` | `41360634`. Lo carga `configurarClaves()` |
-| `META_ADS_TOKEN` | Token con permiso `ads_read` sobre la cuenta, para traer gasto, clics y mensajes. Si falta, usa `META_TOKEN` |
+| `META_ADS_TOKEN` | Token con permiso `ads_read` sobre la cuenta, para traer gasto, frecuencia, resultados y presupuesto. Sin él, el panel no muestra los anuncios |
 | `META_TEST_EVENT_CODE` | Solo para probar en "Probar eventos". Después hay que borrarlo |
 
 ## Instalar (una vez)

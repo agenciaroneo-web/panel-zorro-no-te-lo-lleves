@@ -104,7 +104,7 @@ label > input,label > select,label > textarea{margin-top:5px;font-weight:600}
 .top .marca span{font:700 17px var(--titulos);opacity:.9;border-left:1px solid rgba(255,255,255,.3);padding-left:12px}
 .top select{width:auto;padding:8px 12px;border-radius:999px;font-weight:700;font-size:13.5px;border:0;background:#fff;color:var(--tinta)}
 .top .btn{box-shadow:none}
-.pill{font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;display:inline-flex;gap:5px;align-items:center}
+.pill{white-space:nowrap;flex:none;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;display:inline-flex;gap:5px;align-items:center}
 .pill.ok{background:#D5F2E1;color:#0B5A2E}.pill.no{background:#FFE3B5;color:#7A4A00}
 @media (max-width:760px){.top{position:static}.top .marca span{display:none}}
 
@@ -131,6 +131,16 @@ main{padding:18px clamp(12px,3vw,32px) 60px;max-width:1560px;margin:0 auto}
 .kpi.fuerte{background:var(--petroleo);border-color:transparent}.kpi.fuerte .et,.kpi.fuerte small{color:rgba(255,255,255,.8)}.kpi.fuerte b{color:#fff}
 .kpi.plata{background:var(--verde);border-color:transparent}.kpi.plata .et,.kpi.plata small{color:rgba(255,255,255,.85)}.kpi.plata b{color:#fff}
 .kpi .btn{margin-top:8px}
+.campanas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.camp{background:#fff;border:1.5px solid var(--linea);border-radius:var(--radio);padding:18px}
+.camp h3{margin:0;font:800 19px/1.2 var(--titulos)}.camp .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.camp .hoy-camp{margin:8px 0 14px;font-size:14px;font-weight:700;color:var(--gris)}.camp .hoy-camp b{color:var(--tinta)}
+.camp dl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:0}
+.camp dt{font-size:12px;font-weight:800;color:var(--gris)}.camp dd{margin:2px 0 0;font:800 21px/1.15 var(--titulos);color:var(--tinta)}
+.camp dd small{display:block;font:600 12px/1.35 var(--texto,inherit);color:var(--tenue);margin-top:2px}
+.camp dd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:middle}
+.camp i.bien{background:#1B8F4D}.camp i.medio{background:#E8A200}.camp i.mal{background:#D13B2A}
+@media (max-width:560px){.camp{padding:15px}.camp dl{grid-template-columns:1fr 1fr}.camp dd{font-size:19px}}
 @media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}.kpi{padding:13px}.kpi b{font-size:24px}.kpi .et{font-size:11px}.kpi.fuerte,.kpi.plata{grid-column:1/-1}.alerta b{font-size:26px}.alerta{padding:11px 13px}}
 .semaforo{position:absolute;top:14px;right:14px;width:12px;height:12px;border-radius:50%}
 .semaforo.bien{background:#2DBE6C}.semaforo.medio{background:#F5B630}.semaforo.mal{background:#E5533A}
@@ -269,6 +279,12 @@ dialog .sub{font-size:13.5px;color:var(--gris);margin-bottom:16px}
       <h2>💰 Cuánto cuesta y cuánto vuelve</h2>
       <p class="bajada" id="bajada-plata"></p>
       <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section class="seccion">
+      <h2>📡 Campañas en vivo</h2>
+      <p class="bajada" id="bajada-camp" style="text-wrap:balance"></p>
+      <div class="campanas" id="campanas"></div>
     </section>
 
     <section class="seccion">
@@ -501,7 +517,7 @@ $('#b-actualizar').addEventListener('click', function () {
     var pasado = Date.now() - inicio, vuelta = 700;
     setTimeout(function () { b.classList.remove('girando'); b.removeAttribute('aria-busy'); alFinal(); }, Math.max(1, Math.ceil(pasado / vuelta)) * vuelta - pasado);
   }
-  cargar().then(function () { frenar(function () { chispas(b); toast('Actualizado'); }); })
+  cargar(null, true).then(function () { frenar(function () { chispas(b); toast('Actualizado'); }); })
     .catch(function (e) { frenar(function () { toast(e.message); }); });
 });
 function chispas(b) {
@@ -518,19 +534,30 @@ function chispas(b) {
 $('#periodo').addEventListener('change', function () { cargar().catch(function (e) { toast(e.message); }); });
 $('#buscar').addEventListener('input', function (e) { busqueda = e.target.value.trim().toLowerCase(); pintarTablero(); });
 
-function cargar(entrada) {
-  return api('leads', { dias: $('#periodo').value }).then(function (j) {
+function cargar(entrada, fresco) {
+  return api('leads', { dias: $('#periodo').value, fresco: fresco || undefined }).then(function (j) {
     /* Si justo se está guardando un movimiento, no lo pisamos con lo que la planilla todavía no sabe. */
     if (datos) j.leads = j.leads.map(function (n) {
       if (!guardando[n.id]) return n;
       guardando[n.id].firme = n;
       return datos.leads.find(function (x) { return x.id === n.id; }) || n;
     });
-    datos = j;
+    datos = j; ultimaCarga = Date.now();
     function mostrar() { $('#login').hidden = true; $('#app').hidden = false; $('#banner-demo').hidden = !DEMO; pintar(); }
     if (entrada) entrada(mostrar); else mostrar();
   });
 }
+
+/* Mientras el panel está a la vista se actualiza solo, sin molestar si alguien está escribiendo, guardando o con una ventana abierta */
+var ultimaCarga = Date.now(), CADA = 5 * 60000;
+function actualizarSolo() {
+  if (DEMO || !clave || !datos || document.hidden || $('#app').hidden || Date.now() - ultimaCarga < CADA) return;
+  if (document.querySelector('dialog[open]') || Object.keys(guardando).length || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+  ultimaCarga = Date.now();
+  cargar().catch(function () {});
+}
+setInterval(actualizarSolo, 30000);
+document.addEventListener('visibilitychange', actualizarSolo);
 
 /* ---------- cálculos ---------- */
 function calcular() {
@@ -544,7 +571,7 @@ function calcular() {
   r.facturacion = reservas.reduce(function (s, l) { return s + (Number(l.valor) || 0); }, 0);
   if (A) {
     var tot = function (f, k) { return A.filter(f).reduce(function (s, a) { return s + (a[k] || 0); }, 0); };
-    var esWA = function (a) { return a.mensajes > 0; }, esWeb = function (a) { return !(a.mensajes > 0); };
+    var esWA = function (a) { return a.tipo === 'whatsapp'; }, esWeb = function (a) { return a.tipo !== 'whatsapp'; };
     r.gasto = tot(function () { return true; }, 'gasto');
     r.gastoWA = tot(esWA, 'gasto'); r.mensajes = tot(esWA, 'mensajes');
     r.gastoWeb = tot(esWeb, 'gasto'); r.clicsWeb = tot(esWeb, 'clics_enlace');
@@ -563,9 +590,9 @@ function pintar() {
   var pp = $('#pill-pixel'); pp.className = 'pill ' + (datos.meta ? 'ok' : 'no'); pp.textContent = datos.meta ? '● Píxel conectado' : '● Píxel sin conectar';
   var pa = $('#pill-ads'), ad = datos.anuncios || {};
   pa.className = 'pill ' + (ad.ok ? 'ok' : 'no');
-  pa.textContent = ad.ok ? '● Anuncios al día' : (ad.motivo === 'error' ? '● Error leyendo anuncios' : '● Anuncios sin conectar');
+  pa.textContent = ad.ok ? '● Anuncios al día' : (ad.motivo === 'vencido' ? '● Permiso de Meta vencido' : ad.motivo === 'error' ? '● Error leyendo anuncios' : '● Anuncios sin conectar');
   pa.title = ad.error || '';
-  pintarHoy(); pintarKpis(r); pintarTablero(); pintarEmbudo(r); pintarAnuncios(r); pintarDesgloses(r);
+  pintarHoy(); pintarKpis(r); pintarCampanas(r); pintarTablero(); pintarEmbudo(r); pintarAnuncios(r); pintarDesgloses(r);
 }
 
 function pintarHoy() {
@@ -613,6 +640,35 @@ function pintarKpis(r) {
     return '<div class="kpi ' + (x.c || '') + '">' + (x.sem || '') + '<span class="et">' + x.et + '</span><b>' + x.v + '</b><small>' + x.s + '</small></div>';
   }).join('');
   var bg = $('#b-gasto'); if (bg) bg.addEventListener('click', abrirGasto);
+}
+
+function dec(n, d) { return Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function pintarCampanas(r) {
+  var ad = datos.anuncios || {}, caja = $('#campanas'), baj = $('#bajada-camp');
+  if (!ad.ok) {
+    baj.textContent = ad.motivo === 'vencido' ? 'El permiso para leer Meta venció: hay que generar uno nuevo.' : ad.motivo === 'error' ? 'Meta no respondió bien: ' + (ad.error || 'probá Actualizar en un rato') : 'Falta darle permiso al panel para leer los anuncios de Meta.';
+    caja.innerHTML = ''; return;
+  }
+  baj.textContent = 'Leído de Meta ' + hace(ad.leido) + '. Se actualiza solo cada 5 minutos con el panel abierto. Los números son de los últimos ' + r.dias + ' días.';
+  var orden = (ad.campanas || []).slice().sort(function (a, b) { return (b.estado === 'ACTIVE') - (a.estado === 'ACTIVE') || (b.gasto || 0) - (a.gasto || 0); });
+  caja.innerHTML = orden.length ? orden.map(function (c) {
+    var wa = c.tipo === 'whatsapp', n = (wa ? c.mensajes : c.leads_pixel) || 0, h = c.hoy || {}, nh = (wa ? h.mensajes : h.leads_pixel) || 0, on = c.estado === 'ACTIVE', imp = c.impresiones || 0;
+    var fr = c.frecuencia || 0, sem = !fr ? '' : fr < 2.5 ? 'bien' : fr < 4 ? 'medio' : 'mal';
+    var cons = wa ? 0 : r.enPeriodo.filter(function (l) { return deAnuncio(l) && l.utm_campaign === c.nombre; }).length;
+    function dato(t, v, s) { return '<div><dt>' + t + '</dt><dd>' + v + (s ? '<small>' + s + '</small>' : '') + '</dd></div>'; }
+    return '<article class="camp"><div class="cab"><h3>' + esc(c.nombre) + '</h3><span class="pill ' + (on ? 'ok' : 'no') + '">' + (on ? '● Activa' : 'Pausada') + '</span></div>' +
+      '<p class="hoy-camp">Hoy: <b>' + plata(h.gasto || 0) + '</b>' + (c.presupuesto ? ' de ' + plata(c.presupuesto) + ' por día' : '') + ' · <b>' + num(nh) + '</b> ' + (wa ? (nh === 1 ? 'mensaje' : 'mensajes') : (nh === 1 ? 'resultado' : 'resultados')) + '</p><dl>' +
+      dato('Costo por resultado', n ? plata(c.gasto / n) : '—', num(n) + (wa ? (n === 1 ? ' mensaje' : ' mensajes') : n === 1 ? ' consulta calificada' : ' consultas calificadas')) +
+      dato('Frecuencia', fr ? dec(fr, 2) + '<i class="' + sem + '"></i>' : '—', 'veces que la vio cada persona') +
+      dato('Invertido', plata(c.gasto || 0)) +
+      (wa ? '' : dato('Costo por consulta', cons ? plata(c.gasto / cons) : '—', num(cons) + (cons === 1 ? ' tarjeta' : ' tarjetas') + ' en este panel')) +
+      dato('Alcance', num(c.alcance || 0), 'personas') +
+      dato('Impresiones', num(imp)) +
+      dato('CPM', imp ? plata(c.gasto / imp * 1000) : '—', 'cada mil impresiones') +
+      dato('CTR del enlace', imp ? dec(c.clics_enlace / imp * 100, 2) + '%' : '—', num(c.clics_enlace || 0) + ' clics') +
+      dato('Costo por clic', c.clics_enlace ? plata(c.gasto / c.clics_enlace) : '—') +
+      (wa ? '' : dato('Llegaron a la landing', num(c.visitas_landing || 0), 'según Meta')) + '</dl></article>';
+  }).join('') : '<p class="vacio">No hay campañas activas ni gasto en este período.</p>';
 }
 
 function pintarTablero() {
@@ -707,7 +763,7 @@ function pintarAnuncios(r) {
   var filas = {}, A = r.A || [];
   /* Una fila por anuncio dentro de cada campaña (el mismo anuncio puede estar en la de WhatsApp y en la de landing). */
   function fila(campana, nombre) { var k = campana + '¦' + nombre; return filas[k] || (filas[k] = { nombre: nombre, campana: campana, gasto: 0, clics: 0, mensajes: 0, consultas: 0, reservas: 0, facturacion: 0 }); }
-  A.forEach(function (a) { var f = fila(a.campana || '', a.anuncio); f.gasto += a.gasto; f.clics += a.clics_enlace; f.mensajes += a.mensajes; f.web = !(a.mensajes > 0); });
+  A.forEach(function (a) { var f = fila(a.campana || '', a.anuncio); f.gasto += a.gasto; f.clics += a.clics_enlace; f.mensajes += a.mensajes; f.web = a.tipo !== 'whatsapp'; f.impresiones = (f.impresiones || 0) + (a.impresiones || 0); f.frecuencia = Math.max(f.frecuencia || 0, a.frecuencia || 0); });
   /* La consulta de la landing va a la fila de Meta con ese anuncio en esa campaña; si no, a la de ese anuncio que manda a la web. */
   function filaDeLead(l) {
     var ad = l.utm_ad || l.utm_campaign || '(sin nombre)', camp = l.utm_campaign || '';
@@ -726,16 +782,16 @@ function pintarAnuncios(r) {
   var t = $('#t-anuncios');
   if (!lista.length) { t.innerHTML = '<tr><td class="vacio">Todavía no hay datos de anuncios en el período.</td></tr>'; }
   else {
-    t.innerHTML = '<thead><tr><th>Anuncio</th><th class="num">Gasto</th><th class="num">Clics</th><th class="num">$/clic</th><th class="num">Mensajes</th><th class="num">$/mensaje</th><th class="num">Consultas</th><th class="num">Reservas</th><th class="num">$/reserva</th></tr></thead><tbody>' +
+    t.innerHTML = '<thead><tr><th>Anuncio</th><th class="num">Gasto</th><th class="num">Frecuencia</th><th class="num">CTR</th><th class="num">Clics</th><th class="num">$/clic</th><th class="num">Mensajes</th><th class="num">$/mensaje</th><th class="num">Consultas</th><th class="num">Reservas</th><th class="num">$/reserva</th></tr></thead><tbody>' +
       lista.map(function (f) {
         return '<tr' + (f === mejor ? ' class="gana"' : '') + '><td class="nom">' + esc(f.nombre) + (f.campana ? '<small>' + esc(f.campana) + '</small>' : '') + '</td>' +
-          '<td class="num">' + (f.gasto ? plata(f.gasto) : '—') + '</td><td class="num">' + (f.clics ? num(f.clics) : '—') + '</td>' +
+          '<td class="num">' + (f.gasto ? plata(f.gasto) : '—') + '</td><td class="num">' + (f.frecuencia ? dec(f.frecuencia, 2) : '—') + '</td><td class="num">' + (f.impresiones ? dec(f.clics / f.impresiones * 100, 1) + '%' : '—') + '</td><td class="num">' + (f.clics ? num(f.clics) : '—') + '</td>' +
           '<td class="num">' + (f.clics && f.gasto ? plata(f.gasto / f.clics) : '—') + '</td><td class="num">' + (f.mensajes ? num(f.mensajes) : '—') + '</td>' +
           '<td class="num">' + (f.mensajes && f.gasto ? plata(f.gasto / f.mensajes) : '—') + '</td><td class="num">' + (f.consultas || '—') + '</td>' +
           '<td class="num"><b>' + (f.reservas || '—') + '</b></td><td class="num">' + (f.cpr ? plata(f.cpr) : '—') + '</td></tr>';
       }).join('') + '</tbody>';
   }
-  $('#nota-anuncios').textContent = r.A ? 'Datos de Meta leídos ' + (datos.anuncios.leido ? hace(datos.anuncios.leido) : '') + ' (se refrescan cada 20 min). Las reservas de la campaña de WhatsApp se ven por anuncio solo si pasaron por la landing; las cargadas a mano suman en el total.'
+  $('#nota-anuncios').textContent = r.A ? 'Datos de Meta leídos ' + (datos.anuncios.leido ? hace(datos.anuncios.leido) : '') + '. Las reservas de la campaña de WhatsApp se ven por anuncio solo si pasaron por la landing; las cargadas a mano suman en el total.'
     : 'Cuando el panel lea Meta, acá aparece el gasto, los clics y los mensajes de cada anuncio.';
 }
 
@@ -1020,7 +1076,12 @@ function armarDemo() {
     { campana: 'ZNTLL - Landing', anuncio: 'Recomendación', gasto: 22000, clics_enlace: 70, mensajes: 0 },
     { campana: 'ZNTLL - Landing', anuncio: 'LLUVIA 3:2:2', gasto: 18000, clics_enlace: 41, mensajes: 0 }
   ];
-  return { leads: leads, embudo: embudo, config: {}, avisos_merch: ['ejemplo1@mail.com', 'ejemplo2@mail.com'], meta: true, anuncios: { ok: true, anuncios: A, leido: new Date(Date.now() - 6 * 60000).toISOString() } };
+  A.forEach(function (a, i) { a.tipo = a.mensajes ? 'whatsapp' : 'web'; if (a.tipo === 'whatsapp') a.clics_enlace = a.mensajes * 2; a.impresiones = Math.round(a.gasto / 6); a.frecuencia = 1.3 + i * .25; });
+  var campanas = [
+    { nombre: 'ZNTLL - CAMPAÑA VENTAS WHATSAPP', tipo: 'whatsapp', estado: 'ACTIVE', presupuesto: 8000, gasto: 183000, impresiones: 30500, alcance: 11200, frecuencia: 2.72, clics_enlace: 186, mensajes: 93, hoy: { gasto: 5200, mensajes: 3 } },
+    { nombre: 'ZNTLL - Landing', tipo: 'web', estado: 'ACTIVE', presupuesto: 8000, gasto: 108000, impresiones: 18000, alcance: 12100, frecuencia: 1.49, clics_enlace: 319, visitas_landing: 240, leads_pixel: 9, mensajes: 2, hoy: { gasto: 4100, leads_pixel: 1 } }
+  ];
+  return { leads: leads, embudo: embudo, config: {}, avisos_merch: ['ejemplo1@mail.com', 'ejemplo2@mail.com'], meta: true, anuncios: { ok: true, campanas: campanas, anuncios: A, leido: new Date(Date.now() - 6 * 60000).toISOString() } };
 }
 
 /* entrar directo si la clave quedó en la sesión, o en modo demo */

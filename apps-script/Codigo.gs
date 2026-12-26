@@ -7,7 +7,7 @@
      META_PIXEL_ID          → 1172175512297614 ("Zorro · Landing festejos"; lo carga configurarClaves)
      META_TOKEN             → token de la API de Conversiones (sin él no se avisa a Meta)
      META_AD_ACCOUNT        → 41360634 (para traer gasto, clics y mensajes de los anuncios)
-     META_ADS_TOKEN         → token con permiso ads_read sobre esa cuenta (opcional: si falta, usa META_TOKEN)
+     META_ADS_TOKEN         → token con permiso ads_read sobre esa cuenta (sin él, el panel no muestra los anuncios)
      META_TEST_EVENT_CODE   → solo para probar en "Probar eventos"; después borrarlo
    ===================================================================== */
 
@@ -96,7 +96,7 @@ function doPost(e) {
       case 'lead': return salida(leadDeLanding(b));
       case 'evento': return salida(sumarEvento(b.e));
       case 'aviso_merch': return salida(guardarAvisoMerch(b));
-      case 'leads': exigirClave(b); return salida(listar(b.dias));
+      case 'leads': exigirClave(b); return salida(listar(b.dias, b.fresco));
       case 'manual': exigirClave(b); return salida(agregarManual(b));
       case 'estado': exigirClave(b); return salida(cambiarEstado(b));
       case 'nota': exigirClave(b); return salida(guardarNota(b));
@@ -237,7 +237,7 @@ function sumarEvento(paso) {
 }
 
 /* ---------------------------------------------------------------- panel */
-function listar(dias) {
+function listar(dias, fresco) {
   dias = Math.min(Math.max(parseInt(dias, 10) || 30, 1), 365);
   var h = hojaConsultas(), n = h.getLastRow();
   var leads = n > 1 ? h.getRange(2, 1, n - 1, COLUMNAS.length).getValues().map(deFila) : [];
@@ -255,7 +255,7 @@ function listar(dias) {
   return {
     leads: leads, embudo: embudo, config: config, avisos_merch: avisosMerch(),
     meta: Boolean(prop('META_TOKEN') && prop('META_PIXEL_ID')),
-    anuncios: anunciosDeMeta(desde, hoy())
+    anuncios: anunciosDeMeta(desde, hoy(), fresco)
   };
 }
 
@@ -329,38 +329,67 @@ function guardarConfig(b) {
 }
 
 /* ---------------------------------------------------------------- Meta: métricas de los anuncios (Marketing API)
-   Trae gasto, clics, mensajes y visitas por anuncio del período. Se guarda 20 minutos en caché. */
-function anunciosDeMeta(desde, hasta) {
+   Trae todo por campaña y por anuncio del período, y lo de hoy. Se guarda 4 minutos; el botón Actualizar pide lo último. */
+function anunciosDeMeta(desde, hasta, fresco) {
   var cuenta = prop('META_AD_ACCOUNT').replace(/\D/g, ''), token = prop('META_ADS_TOKEN') || prop('META_TOKEN');
   if (!cuenta || !token) return { ok: false, motivo: 'sin_configurar' };
-  var clave = 'ads_' + cuenta + '_' + desde + '_' + hasta, cache = CacheService.getScriptCache(), guardado = cache.get(clave);
-  if (guardado) return JSON.parse(guardado);
-  var campos = 'campaign_name,adset_name,ad_name,ad_id,spend,impressions,clicks,inline_link_clicks,actions';
-  var url = 'https://graph.facebook.com/v23.0/act_' + cuenta + '/insights?level=ad&limit=500&fields=' + campos +
-    '&time_range=' + encodeURIComponent(JSON.stringify({ since: desde, until: hasta })) + '&access_token=' + encodeURIComponent(token);
-  var filas = [];
+  if (!prop('META_ADS_TOKEN')) return { ok: false, motivo: 'sin_configurar' }; // el token de conversiones no puede leer anuncios
+  var clave = 'ads2_' + cuenta + '_' + desde + '_' + hasta, cache = CacheService.getScriptCache(), guardado = cache.get(clave);
+  if (guardado && !fresco) return JSON.parse(guardado);
+  var base = 'https://graph.facebook.com/v23.0/act_' + cuenta, fin = '&access_token=' + encodeURIComponent(token);
+  var medidas = 'campaign_id,campaign_name,spend,impressions,reach,frequency,inline_link_clicks,actions';
+  function rango(a, b) { return '&time_range=' + encodeURIComponent(JSON.stringify({ since: a, until: b })); }
+  var pedidos = [
+    base + '/insights?level=ad&limit=500&fields=' + medidas + ',adset_name,ad_name,ad_id' + rango(desde, hasta) + fin,
+    base + '/insights?level=campaign&limit=200&fields=' + medidas + rango(desde, hasta) + fin,
+    base + '/insights?level=campaign&limit=200&fields=' + medidas + rango(hasta, hasta) + fin,
+    base + '/adsets?limit=200&fields=effective_status,daily_budget,destination_type,optimization_goal,campaign%7Bid,name,effective_status,daily_budget%7D' + fin
+  ];
+  var listas = [];
   try {
-    for (var vuelta = 0; url && vuelta < 10; vuelta++) {
-      var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true }), j = {};
-      try { j = JSON.parse(r.getContentText()); } catch (e) {}
-      if (r.getResponseCode() >= 300) return { ok: false, motivo: 'error', error: (j.error && j.error.message) || ('HTTP ' + r.getResponseCode()) };
-      filas = filas.concat(j.data || []);
-      url = j.paging && j.paging.next;
+    var resp = UrlFetchApp.fetchAll(pedidos.map(function (u) { return { url: u, muteHttpExceptions: true }; }));
+    for (var n = 0; n < resp.length; n++) {
+      var filas = [], x = resp[n];
+      for (var vuelta = 0; x && vuelta < 10; vuelta++) {
+        var j = {}; try { j = JSON.parse(x.getContentText()); } catch (e) {}
+        if (x.getResponseCode() >= 300) {
+          var er = j.error || {};
+          return { ok: false, motivo: er.code === 190 ? 'vencido' : 'error', error: er.message || ('HTTP ' + x.getResponseCode()) };
+        }
+        filas = filas.concat(j.data || []);
+        x = j.paging && j.paging.next ? UrlFetchApp.fetch(j.paging.next, { muteHttpExceptions: true }) : null;
+      }
+      listas.push(filas);
     }
-  } catch (e) { return { ok: false, motivo: 'error', error: String(e.message || e) }; }
-  function accion(a, tipo) { var x = (a || []).filter(function (y) { return y.action_type === tipo; })[0]; return x ? Number(x.value) || 0 : 0; }
-  var anuncios = filas.map(function (f) {
+  } catch (e) { return { ok: false, motivo: 'error', error: 'No se pudo conectar con Meta' }; }
+
+  function accion(a, tipo) { var y = (a || []).filter(function (z) { return z.action_type === tipo; })[0]; return y ? Number(y.value) || 0 : 0; }
+  function medir(f) {
     return {
-      campana: f.campaign_name, conjunto: f.adset_name, anuncio: f.ad_name, id: f.ad_id,
-      gasto: Number(f.spend) || 0, impresiones: Number(f.impressions) || 0, clics: Number(f.clicks) || 0,
+      gasto: Number(f.spend) || 0, impresiones: Number(f.impressions) || 0, alcance: Number(f.reach) || 0, frecuencia: Number(f.frequency) || 0,
       clics_enlace: Number(f.inline_link_clicks) || 0,
       mensajes: accion(f.actions, 'onsite_conversion.messaging_conversation_started_7d'),
       visitas_landing: accion(f.actions, 'landing_page_view'),
-      leads_pixel: accion(f.actions, 'offsite_conversion.fb_pixel_lead') || accion(f.actions, 'lead')
+      leads_pixel: accion(f.actions, 'offsite_conversion.fb_pixel_lead')
     };
+  }
+  /* Cada campaña: si está prendida, cuánto tiene por día (en la campaña o sumando sus conjuntos) y a dónde manda */
+  var camp = {};
+  listas[3].forEach(function (a) {
+    var c = a.campaign || {}; if (!c.id) return;
+    var o = camp[c.id] || (camp[c.id] = { id: c.id, nombre: c.name, estado: c.effective_status, presupuesto: (Number(c.daily_budget) || 0) / 100, tipo: 'web' });
+    if (!c.daily_budget && a.effective_status === 'ACTIVE') o.presupuesto += (Number(a.daily_budget) || 0) / 100;
+    if (/WHATSAPP|MESSENGER|INSTAGRAM_DIRECT/.test(a.destination_type || '') || a.optimization_goal === 'CONVERSATIONS') o.tipo = 'whatsapp';
   });
-  var res = { ok: true, desde: desde, hasta: hasta, anuncios: anuncios, leido: new Date().toISOString() };
-  try { cache.put(clave, JSON.stringify(res), 1200); } catch (e) {}
+  function fusionar(o, f) { var m = medir(f); for (var k in m) o[k] = m[k]; return o; }
+  listas[1].forEach(function (f) { fusionar(camp[f.campaign_id] || (camp[f.campaign_id] = { id: f.campaign_id, nombre: f.campaign_name, estado: '', presupuesto: 0, tipo: 'web' }), f); });
+  listas[2].forEach(function (f) { if (camp[f.campaign_id]) camp[f.campaign_id].hoy = medir(f); });
+  var campanas = Object.keys(camp).map(function (k) { return camp[k]; }).filter(function (c) { return c.estado === 'ACTIVE' || c.gasto > 0; });
+  var anuncios = listas[0].map(function (f) {
+    return fusionar({ campana: f.campaign_name, conjunto: f.adset_name, anuncio: f.ad_name, id: f.ad_id, tipo: (camp[f.campaign_id] || {}).tipo || 'web' }, f);
+  });
+  var res = { ok: true, desde: desde, hasta: hasta, campanas: campanas, anuncios: anuncios, leido: new Date().toISOString() };
+  try { cache.put(clave, JSON.stringify(res), 240); } catch (e) {}
   return res;
 }
 
