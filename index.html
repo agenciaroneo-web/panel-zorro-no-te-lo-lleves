@@ -625,7 +625,7 @@ function pintarKpis(r) {
     { et: 'CPM', v: c.impresiones ? plata(c.gasto / c.impresiones * 1000) : '—', s: 'cada mil impresiones' },
     { et: 'Alcance', v: c.alcance ? num(c.alcance) : '—', s: c.impresiones ? num(c.impresiones) + ' impresiones' : 'personas' },
     { et: 'Llegaron a la landing', v: leido ? num(c.visitas_landing) : '—', s: 'según Meta' },
-    { et: 'Reservas', v: num(nRes), s: 'de todo el panel · cierre ' + pct(nRes, r.enPeriodo.length) },
+    { et: 'Reservas', v: num(nRes), s: pct(nRes, r.enPeriodo.length) + ' de todas las consultas' },
     { et: 'Costo por reserva', v: cRes ? plata(cRes) : '—', s: nAn ? num(nAn) + (nAn === 1 ? ' reserva' : ' reservas') + ' de la landing' : 'todavía sin reservas de la landing', sem: semaforo(cRes, OBJ.reserva) },
     { et: 'Facturación reservada', v: plata(r.facturacion), s: roas ? 'Por cada $1 en la landing volvieron ' + plata(roas) : 'valor de los festejos reservados', c: 'plata' }
   ];
