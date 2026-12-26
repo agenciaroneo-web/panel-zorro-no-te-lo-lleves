@@ -166,6 +166,7 @@ main{padding:18px clamp(12px,3vw,32px) 60px;max-width:1560px;margin:0 auto}
 .temp{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:none}
 .temp.caliente{background:#FFE0D1;color:#A83A08}.temp.tibio{background:#FFF0C2;color:#7A5300}.temp.frio{background:#DDEFF2;color:#00505A}
 .insignia{display:inline-grid;place-items:center;width:21px;height:21px;margin-left:6px;border-radius:50%;background:var(--verde);vertical-align:middle}
+.insignia.pendiente{background:#E8590C}
 .insignia.chica{width:16px;height:16px;margin:-2px 5px 0 0;flex:none}.insignia.chica svg{width:10px;height:10px;stroke-width:3}
 .chip .insignia.chica{width:12px;height:12px;margin:-2px 4px 0 0}
 .insignia svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -653,7 +654,7 @@ function pintarTablero() {
     if (col.s === 'recontacto') items.sort(function (a, b) { return yaRecontactada(a) - yaRecontactada(b) || ((a.recontactar || '9') < (b.recontactar || '9') ? -1 : 1); });
     if (col.s === 'reservo' || col.s === 'no_reservo') items.sort(function (a, b) { return (b.actualizado || b.creado) > (a.actualizado || a.creado) ? 1 : -1; });
     var limite = verTodo[col.s] ? 999 : 12, mas = items.length - limite;
-    return '<div class="col" data-s="' + col.s + '"><h3>' + (col.s === 'recontacto' ? '<span>' + INSIGNIA_CHICA + col.t.replace(/^[^A-Za-zÁ-ú]+/, '') + '</span>' : col.t) + '<span class="n">' + items.length + '</span></h3>' +
+    return '<div class="col" data-s="' + col.s + '"><h3>' + (col.s === 'recontacto' ? '<span>' + INSIGNIA_PENDIENTE + col.t.replace(/^[^A-Za-zÁ-ú]+/, '') + '</span>' : col.t) + '<span class="n">' + items.length + '</span></h3>' +
       (items.length ? items.slice(0, limite).map(function (l) { return tarjeta(l, h); }).join('') : '<p class="vacio">Nada por acá.</p>') +
       (mas > 0 ? '<button class="btn btn-chico mas" type="button" data-mas="' + col.s + '">Ver ' + mas + ' más</button>' : '') + '</div>';
   }).join('');
@@ -675,6 +676,8 @@ var INSIGNIA = '<span class="insignia" role="img" aria-label="Recontactada" titl
 /* Ya se la recontactó después de la última vez que se agendó: no queda nada pendiente */
 /* La misma insignia, chiquita, en los botones, la etiqueta y el título de la columna: así se entiende de qué es */
 var INSIGNIA_CHICA = INSIGNIA.replace('class="insignia" role="img" aria-label="Recontactada" title="Recontactada"', 'class="insignia chica" aria-hidden="true"');
+/* Naranja y sin tilde: falta recontactar. Verde y con tilde: ya se la recontactó. */
+var INSIGNIA_PENDIENTE = INSIGNIA_CHICA.replace('insignia chica', 'insignia chica pendiente').replace('<path d="m8.6 12.2 2.5 2.5 4.6-5"/>', '');
 /* Días en que se la recontactó: varios toques en el mismo día cuentan como uno */
 function diasRecontacto(l) {
   return (l.historial || []).filter(function (x) { return x.nota === RECONTACTADA; }).map(function (x) { return diaAR(Date.parse(x.fecha)); })
@@ -712,7 +715,7 @@ function tarjeta(l, h) {
 
   var botones = {
     nuevo: [['hablando', '💬 Le escribí'], ['reservo', '✓ Reservó', 'btn-verde']],
-    hablando: [['recontacto', INSIGNIA_CHICA + 'Recontactar'], ['recontactada', INSIGNIA_CHICA + 'Recontactada'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
+    hablando: [['recontacto', INSIGNIA_PENDIENTE + 'Recontactar'], ['recontactada', INSIGNIA_CHICA + 'Recontactada'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
     recontacto: [yaRecontactada(l) ? ['recontacto', '↻ Otra fecha'] : ['recontactada', INSIGNIA_CHICA + 'Recontactada'], ['hablando', '💬 Respondió'], ['reservo', '✓ Reservó', 'btn-verde'], ['no_reservo', '✕ No reservó']],
     reservo: [],
     no_reservo: [['recontacto', '↻ Volver a intentar']]
