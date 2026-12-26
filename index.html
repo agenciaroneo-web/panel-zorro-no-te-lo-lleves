@@ -131,16 +131,6 @@ main{padding:18px clamp(12px,3vw,32px) 60px;max-width:1560px;margin:0 auto}
 .kpi.fuerte{background:var(--petroleo);border-color:transparent}.kpi.fuerte .et,.kpi.fuerte small{color:rgba(255,255,255,.8)}.kpi.fuerte b{color:#fff}
 .kpi.plata{background:var(--verde);border-color:transparent}.kpi.plata .et,.kpi.plata small{color:rgba(255,255,255,.85)}.kpi.plata b{color:#fff}
 .kpi .btn{margin-top:8px}
-.campanas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
-.camp{background:#fff;border:1.5px solid var(--linea);border-radius:var(--radio);padding:18px}
-.camp h3{margin:0;font:800 19px/1.2 var(--titulos)}.camp .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.camp .hoy-camp{margin:8px 0 14px;font-size:14px;font-weight:700;color:var(--gris)}.camp .hoy-camp b{color:var(--tinta)}
-.camp dl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:0}
-.camp dt{font-size:12px;font-weight:800;color:var(--gris)}.camp dd{margin:2px 0 0;font:800 21px/1.15 var(--titulos);color:var(--tinta)}
-.camp dd small{display:block;font:600 12px/1.35 var(--texto,inherit);color:var(--tenue);margin-top:2px}
-.camp dd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:middle}
-.camp i.bien{background:#1B8F4D}.camp i.medio{background:#E8A200}.camp i.mal{background:#D13B2A}
-@media (max-width:560px){.camp{padding:15px}.camp dl{grid-template-columns:1fr 1fr}.camp dd{font-size:19px}}
 @media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}.kpi{padding:13px}.kpi b{font-size:24px}.kpi .et{font-size:11px}.kpi.fuerte,.kpi.plata{grid-column:1/-1}.alerta b{font-size:26px}.alerta{padding:11px 13px}}
 .semaforo{position:absolute;top:14px;right:14px;width:12px;height:12px;border-radius:50%}
 .semaforo.bien{background:#2DBE6C}.semaforo.medio{background:#F5B630}.semaforo.mal{background:#E5533A}
@@ -279,12 +269,6 @@ dialog .sub{font-size:13.5px;color:var(--gris);margin-bottom:16px}
       <h2>💰 Cuánto cuesta y cuánto vuelve</h2>
       <p class="bajada" id="bajada-plata"></p>
       <div class="kpis" id="kpis"></div>
-    </section>
-
-    <section class="seccion">
-      <h2>📡 Campaña de la landing en vivo</h2>
-      <p class="bajada" id="bajada-camp" style="text-wrap:balance"></p>
-      <div class="campanas" id="campanas"></div>
     </section>
 
     <section class="seccion">
@@ -591,7 +575,7 @@ function pintar() {
   pa.className = 'pill ' + (ad.ok ? 'ok' : 'no');
   pa.textContent = ad.ok ? '● Anuncios al día' : (ad.motivo === 'vencido' ? '● Permiso de Meta vencido' : ad.motivo === 'error' ? '● Error leyendo anuncios' : '● Anuncios sin conectar');
   pa.title = ad.error || '';
-  pintarHoy(); pintarKpis(r); pintarCampanas(r); pintarTablero(); pintarEmbudo(r); pintarAnuncios(r); pintarDesgloses(r);
+  pintarHoy(); pintarKpis(r); pintarTablero(); pintarEmbudo(r); pintarAnuncios(r); pintarDesgloses(r);
 }
 
 function pintarHoy() {
@@ -617,18 +601,30 @@ function semaforo(valor, objetivo) {
   return '<i class="semaforo ' + (valor <= objetivo ? 'bien' : valor <= objetivo * 1.5 ? 'medio' : 'mal') + '" title="Objetivo: ' + plata(objetivo) + '"></i>';
 }
 function pintarKpis(r) {
+  var ad = datos.anuncios || {}, c = { gasto: 0, impresiones: 0, alcance: 0, visitas_landing: 0, leads_pixel: 0, presupuesto: 0, hoy: 0, frecuencia: 0 };
+  (ad.ok && ad.campanas || []).forEach(function (x) {
+    ['gasto', 'impresiones', 'alcance', 'visitas_landing', 'leads_pixel', 'presupuesto'].forEach(function (q) { c[q] += x[q] || 0; });
+    c.hoy += (x.hoy || {}).gasto || 0; c.frecuencia = Math.max(c.frecuencia, x.frecuencia || 0);
+  });
+  var fr = c.frecuencia, leido = ad.ok;
   var nRes = r.reservas.length, nAn = r.reservasAnuncio.length;
   var cClic = r.clicsWeb ? r.gastoWeb / r.clicsWeb : 0;
   var cCons = r.consultasAnuncio.length && r.gastoWeb ? r.gastoWeb / r.consultasAnuncio.length : 0;
   var cRes = nAn && r.gasto ? r.gasto / nAn : 0;
   var roas = r.gasto ? r.facturacionAnuncio / r.gasto : 0;
-  $('#bajada-plata').innerHTML = r.fuenteGasto === 'Meta' ? 'Gasto y clics de la campaña de la landing, leídos de Meta en vivo · consultas y reservas, de este panel.'
+  $('#bajada-plata').innerHTML = r.fuenteGasto === 'Meta' ? 'Gasto y clics de la campaña de la landing, leídos de Meta ' + hace(ad.leido) + ' · se actualiza solo cada 5 minutos.'
     : r.fuenteGasto === 'manual' ? 'Gasto cargado a mano (' + plata(r.manual.gasto) + '). Cuando el panel lea Meta, se completa solo.'
-    : 'El panel todavía no lee Meta. Podés <button class="btn btn-chico" type="button" id="b-gasto">cargar el gasto a mano</button>';
+    : (ad.motivo === 'vencido' ? 'El permiso para leer Meta venció: hay que generar uno nuevo.' : ad.motivo === 'error' ? 'Meta no respondió bien: ' + esc(ad.error || 'probá Actualizar en un rato') + '.' : 'Falta el permiso para que el panel lea Meta.') + ' Podés <button class="btn btn-chico" type="button" id="b-gasto">cargar el gasto a mano</button>';
   var k = [
-    { et: 'Invertido', v: r.gasto ? plata(r.gasto) : '—', s: r.gasto ? 'campaña de la landing · ' + r.dias + ' días' : 'sin dato de gasto', c: 'fuerte' },
-    { et: 'Costo por clic', v: cClic ? plata(cClic) : '—', s: r.clicsWeb ? num(r.clicsWeb) + ' clics a la landing' : 'campaña a la landing', sem: semaforo(cClic, OBJ.clic) },
+    { et: 'Invertido', v: r.gasto ? plata(r.gasto) : '—', s: leido ? 'hoy ' + plata(c.hoy) + (c.presupuesto ? ' de ' + plata(c.presupuesto) : '') : r.gasto ? 'en ' + r.dias + ' días' : 'sin dato de gasto', c: 'fuerte' },
+    { et: 'Costo por resultado', v: c.leads_pixel ? plata(c.gasto / c.leads_pixel) : '—', s: leido ? num(c.leads_pixel) + (c.leads_pixel === 1 ? ' consulta calificada' : ' consultas calificadas') : 'según Meta' },
     { et: 'Costo por consulta', v: cCons ? plata(cCons) : '—', s: num(r.consultasAnuncio.length) + ' calculadoras completas de anuncios', sem: semaforo(cCons, OBJ.consulta) },
+    { et: 'Frecuencia', v: fr ? dec(fr, 2) : '—', s: 'veces que la vio cada persona', sem: fr ? '<i class="semaforo ' + (fr < 2.5 ? 'bien' : fr < 4 ? 'medio' : 'mal') + '" title="Verde hasta 2,5 · amarillo hasta 4"></i>' : '' },
+    { et: 'Costo por clic', v: cClic ? plata(cClic) : '—', s: r.clicsWeb ? num(r.clicsWeb) + ' clics a la landing' : 'campaña a la landing', sem: semaforo(cClic, OBJ.clic) },
+    { et: 'CTR del enlace', v: c.impresiones ? dec(r.clicsWeb / c.impresiones * 100, 2) + '%' : '—', s: 'de quienes lo ven, cuántos tocan' },
+    { et: 'CPM', v: c.impresiones ? plata(c.gasto / c.impresiones * 1000) : '—', s: 'cada mil impresiones' },
+    { et: 'Alcance', v: c.alcance ? num(c.alcance) : '—', s: c.impresiones ? num(c.impresiones) + ' impresiones' : 'personas' },
+    { et: 'Llegaron a la landing', v: leido ? num(c.visitas_landing) : '—', s: 'según Meta' },
     { et: 'Reservas', v: num(nRes), s: 'de todo el panel · cierre ' + pct(nRes, r.enPeriodo.length) },
     { et: 'Costo por reserva', v: cRes ? plata(cRes) : '—', s: nAn ? num(nAn) + (nAn === 1 ? ' reserva' : ' reservas') + ' de la landing' : 'todavía sin reservas de la landing', sem: semaforo(cRes, OBJ.reserva) },
     { et: 'Facturación reservada', v: plata(r.facturacion), s: roas ? 'Por cada $1 en la landing volvieron ' + plata(roas) : 'valor de los festejos reservados', c: 'plata' }
@@ -640,34 +636,6 @@ function pintarKpis(r) {
 }
 
 function dec(n, d) { return Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-function pintarCampanas(r) {
-  var ad = datos.anuncios || {}, caja = $('#campanas'), baj = $('#bajada-camp');
-  if (!ad.ok) {
-    baj.textContent = ad.motivo === 'vencido' ? 'El permiso para leer Meta venció: hay que generar uno nuevo.' : ad.motivo === 'error' ? 'Meta no respondió bien: ' + (ad.error || 'probá Actualizar en un rato') : 'Falta darle permiso al panel para leer los anuncios de Meta.';
-    caja.innerHTML = ''; return;
-  }
-  baj.textContent = 'Leído de Meta ' + hace(ad.leido) + '. Se actualiza solo cada 5 minutos con el panel abierto. Los números son de los últimos ' + r.dias + ' días.';
-  var orden = (ad.campanas || []).slice().sort(function (a, b) { return (b.estado === 'ACTIVE') - (a.estado === 'ACTIVE') || (b.gasto || 0) - (a.gasto || 0); });
-  caja.innerHTML = orden.length ? orden.map(function (c) {
-    var wa = c.tipo === 'whatsapp', n = (wa ? c.mensajes : c.leads_pixel) || 0, h = c.hoy || {}, nh = (wa ? h.mensajes : h.leads_pixel) || 0, on = c.estado === 'ACTIVE', imp = c.impresiones || 0;
-    var fr = c.frecuencia || 0, sem = !fr ? '' : fr < 2.5 ? 'bien' : fr < 4 ? 'medio' : 'mal';
-    var cons = wa ? 0 : r.enPeriodo.filter(function (l) { return deAnuncio(l) && l.utm_campaign === c.nombre; }).length;
-    function dato(t, v, s) { return '<div><dt>' + t + '</dt><dd>' + v + (s ? '<small>' + s + '</small>' : '') + '</dd></div>'; }
-    return '<article class="camp"><div class="cab"><h3>' + esc(c.nombre) + '</h3><span class="pill ' + (on ? 'ok' : 'no') + '">' + (on ? '● Activa' : 'Pausada') + '</span></div>' +
-      '<p class="hoy-camp">Hoy: <b>' + plata(h.gasto || 0) + '</b>' + (c.presupuesto ? ' de ' + plata(c.presupuesto) + ' por día' : '') + ' · <b>' + num(nh) + '</b> ' + (wa ? (nh === 1 ? 'mensaje' : 'mensajes') : (nh === 1 ? 'resultado' : 'resultados')) + '</p><dl>' +
-      dato('Costo por resultado', n ? plata(c.gasto / n) : '—', num(n) + (wa ? (n === 1 ? ' mensaje' : ' mensajes') : n === 1 ? ' consulta calificada' : ' consultas calificadas')) +
-      dato('Frecuencia', fr ? dec(fr, 2) + '<i class="' + sem + '"></i>' : '—', 'veces que la vio cada persona') +
-      dato('Invertido', plata(c.gasto || 0)) +
-      (wa ? '' : dato('Costo por consulta', cons ? plata(c.gasto / cons) : '—', num(cons) + (cons === 1 ? ' tarjeta' : ' tarjetas') + ' en este panel')) +
-      dato('Alcance', num(c.alcance || 0), 'personas') +
-      dato('Impresiones', num(imp)) +
-      dato('CPM', imp ? plata(c.gasto / imp * 1000) : '—', 'cada mil impresiones') +
-      dato('CTR del enlace', imp ? dec(c.clics_enlace / imp * 100, 2) + '%' : '—', num(c.clics_enlace || 0) + ' clics') +
-      dato('Costo por clic', c.clics_enlace ? plata(c.gasto / c.clics_enlace) : '—') +
-      (wa ? '' : dato('Llegaron a la landing', num(c.visitas_landing || 0), 'según Meta')) + '</dl></article>';
-  }).join('') : '<p class="vacio">No hay campañas activas ni gasto en este período.</p>';
-}
-
 function pintarTablero() {
   var h = diaAR();
   var activos = datos.leads.filter(function (l) {
